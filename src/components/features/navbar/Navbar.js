@@ -16,17 +16,12 @@ import {
   FiMenu,
 } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
-import { HiOutlineViewGrid } from "react-icons/hi";
 import Image from "next/image";
 import Link from "next/link";
-import Input from "@/components/ui/Input";
-import IconButton from "@/components/ui/IconButton";
-import Button from "@/components/ui/Button";
 import CartDrawer from "@/components/features/cartDrawer/CartDrawer";
 import UserNotificationBell from "@/components/features/notifications/UserNotificationBell";
 import { useUser } from "@/components/features/auth/UserContext";
 import { getCartTotalQuantity } from "@/lib/cart";
-import MegamenuInteractiveColumns from "@/components/features/navbar/MegamenuInteractiveColumns";
 import {
   AUDIENCE_OPTIONS,
   collectAvailableAudiences,
@@ -117,176 +112,6 @@ function AudienceTabs({ selected, onSelect, availableAudiences, className = "" }
           </button>
         );
       })}
-    </div>
-  );
-}
-
-// تابع کمکی برای استایل دکمه‌های لیست در ستون‌های مگامنو (ورزش‌ها + مخاطبِ هدف)
-// — سطحِ ماژول تا هم CategoryMenu و هم AudienceColumn عیناً همان استایل را به‌کار ببرند.
-const listButtonStyle = (isActive) => `
-  group w-full flex items-center gap-3 px-4 py-2.5 rounded-[6px] transition-all text-[15px] font-medium
-  ${
-    isActive
-      ? "bg-[#ffffff1a] text-[var(--color-primary)]"
-      : "text-gray-300 hover:bg-[#ffffff1a] hover:text-[var(--color-primary)]"
-  }
-`;
-
-// ---- Audience Column (ستونِ اختصاصیِ مخاطبِ هدف — دسکتاپ، پیش از ستونِ ورزش‌ها) ----
-// باریک‌تر از سایر ستون‌ها (فقط چند برچسبِ کوتاه لازم دارد)؛ دقیقاً با همان
-// توکن‌های تایپوگرافی/رنگ/هاور/حالتِ فعالِ ستونِ ورزش‌ها (listButtonStyle) رندر می‌شود.
-// گزینه‌ای که هیچ محصولی ندارد (availableAudiences آن را شامل نشود) اصلاً رندر نمی‌شود؛
-// «همه محصولات» چون فیلتر نیست همیشه نمایش داده می‌شود.
-function AudienceColumn({ selected, onSelect, availableAudiences }) {
-  const options = AUDIENCE_OPTIONS.filter((a) => availableAudiences.has(a));
-
-  return (
-    <div className="w-[150px] shrink-0 border-l border-white/[0.06] p-3 overflow-y-auto bg-white/[0.01]">
-      <p className="text-[11px] font-bold text-gray-500 mb-8 px-2 uppercase tracking-widest"/>
-      <ul className="space-y-1">
-        <li>
-          <button
-            type="button"
-            onClick={() => onSelect(null)}
-            className={listButtonStyle(selected === null)}
-          >
-            <span className="flex-grow text-right">همه محصولات</span>
-          </button>
-        </li>
-        {options.map((label) => (
-          <li key={label}>
-            <button
-              type="button"
-              onClick={() => onSelect(label)}
-              className={listButtonStyle(selected === label)}
-            >
-              <span className="flex-grow text-right">{label}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-// ---- Mega Menu ----
-function CategoryMenu({
-  navData,
-  onClose,
-  selectedAudience,
-  onSelectAudience,
-  availableAudiences,
-}) {
-  const [activeSportId, setActiveSportId] = useState(navData[0]?._id || null);
-
-  // پیدا کردن ورزش فعال
-  const activeSport =
-    navData.find((s) => s._id === activeSportId) || navData[0];
-
-  return (
-    <div
-      dir="rtl"
-      className="absolute top-full right-0 mt-2 w-[1100px] bg-[#20232ae6] border border-white/10 shadow-2xl rounded-[6px] overflow-hidden z-[100] text-right"
-      onMouseLeave={onClose}
-    >
-      <div className="flex h-[480px]">
-        {/* ستونِ اختصاصیِ مخاطبِ هدف — پیش از ستونِ دپارتمان‌ها */}
-        {AUDIENCE_ON && (
-          <AudienceColumn
-            selected={selectedAudience}
-            onSelect={onSelectAudience}
-            availableAudiences={availableAudiences}
-          />
-        )}
-        {/* ستون دپارتمان‌ها — بدونِ این قابلیت کلِ کاتالوگ یک ریشه است و ستونی لازم نیست */}
-        {DEPARTMENTS_ON && (
-        <div className="w-[30%] border-l border-white/[0.06] p-3 overflow-y-auto bg-white/[0.01]">
-          <p className="text-[11px] font-bold text-gray-500 mb-4 px-2 uppercase tracking-widest">
-            {storeConfig.catalog.departmentLabelPlural}
-          </p>
-          <ul className="space-y-1">
-            {navData.map((sport) => (
-              <li key={sport._id}>
-                <Link
-                  href={withQueryParams(catalogPath(sport.slug), { targetAudience: selectedAudience })}
-                  prefetch
-                  onClick={onClose}
-                  onMouseEnter={() => setActiveSportId(sport._id)}
-                  className={listButtonStyle(activeSportId === sport._id)}
-                >
-                  {sport.icon && (
-                    <div
-                      style={iconMaskStyle(sport.icon)}
-                      className="w-5 h-5 shrink-0"
-                    />
-                  )}
-                  <span className="flex-grow text-right">{sport.title}</span>
-                  <FiChevronLeft
-                    size={16}
-                    className={
-                      activeSportId === sport._id ? "opacity-100" : "opacity-20"
-                    }
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        )}
-        {/* ستون‌های دوم/سوم/چهارم: درختِ دسته‌ها + نوار جنسیت + برندها
-            (کامپوننتِ کلاینتِ ایزوله — state تعاملیِ جنسیت آنجا نگه‌داری می‌شود) */}
-        <MegamenuInteractiveColumns
-          sport={activeSport}
-          onClose={onClose}
-          selectedAudience={selectedAudience}
-        />
-      </div>
-    </div>
-  );
-}
-
-// ---- Desktop panels (catalog without departments) ----
-// The top-level categories are buttons in the navbar; each opens its own branch
-// here, and «دسته‌بندی محصولات» opens every category grouped by top level.
-const PANEL_FRAME =
-  "absolute top-full inset-x-0 z-[100] border border-white/10 bg-[#20232af2] text-right shadow-2xl backdrop-blur";
-
-function RootCategoryPanel({ sport, rootId, onClose, selectedAudience, onSelectAudience, availableAudiences }) {
-  return (
-    <div dir="rtl" className={PANEL_FRAME}>
-      <div className="flex h-[420px]">
-        {AUDIENCE_ON && (
-          <AudienceColumn selected={selectedAudience} onSelect={onSelectAudience} availableAudiences={availableAudiences} />
-        )}
-        <MegamenuInteractiveColumns key={rootId} sport={sport} rootId={rootId} onClose={onClose} selectedAudience={selectedAudience} />
-      </div>
-    </div>
-  );
-}
-
-function AllCategoriesPanel({ sport, roots, onClose, selectedAudience }) {
-  const categories = sport?.categories || [];
-  const link = (cat) => withQueryParams(catalogPath(sport.slug, cat.slug), { targetAudience: selectedAudience });
-  return (
-    <div dir="rtl" className={PANEL_FRAME}>
-      <div className="all-categories gap-x-6 gap-y-6 p-4 lg:gap-8 lg:p-6" style={{ "--cols": Math.min(Math.max(roots.length, 1), 6) }}>
-        {roots.map((root) => (
-          <div key={root._id} className="min-w-0">
-            <Link href={link(root)} prefetch onClick={onClose} className="mb-3 block border-b border-white/10 pb-2 text-sm font-bold text-white transition-colors hover:text-[var(--color-secondary)]">
-              {root.title}
-            </Link>
-            <ul className="space-y-2">
-              {categories.filter((c) => c.parent === root._id).map((c) => (
-                <li key={c._id}>
-                  <Link href={link(c)} prefetch onClick={onClose} className="text-[13px] text-gray-300 transition-colors hover:text-white">
-                    {c.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
@@ -750,38 +575,20 @@ export default function Navbar({ navData: initialNavData = [], topBanner = null 
   const [cartCount, setCartCount] = useState(0);
   const [openCart, setOpenCart] = useState(false);
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
-  // desktop: which panel is open — null, "all", or a top-level category id
-  const [openMenu, setOpenMenu] = useState(null);
-  const [isDesktopSearchOpen, setIsDesktopSearchOpen] = useState(false);
-  const desktopMenuRef = useRef(null);
-  const desktopSearchInputRef = useRef(null);
   const navData = Array.isArray(initialNavData) ? initialNavData : [];
   // انتخابِ مخاطبِ هدف — کاملاً کلاینتی، روی navData ی از پیش کش‌شده فیلتر می‌کند
   // (بدونِ round-trip یا کلیدِ کشِ تازه). null = «همه محصولات» (بدونِ فیلتر).
   const [selectedAudience, setSelectedAudience] = useState(null);
   const filteredNavData = filterNavDataByAudience(navData, selectedAudience);
-  // مجموعه‌ی سراسریِ مخاطب‌هایی که دست‌کم یک محصول دارند — از روی audiences ی
-  // از پیش‌محاسبه‌شده‌ی navbarService (بدون کوئریِ تازه)؛ برای پنهان‌کردنِ گزینه‌های
-  // خالی در ستونِ دسکتاپ. عمداً از navData ی خام (نه فیلترشده) ساخته می‌شود تا با
-  // انتخابِ یک مخاطب، گزینه‌های خواهر پنهان نشوند.
   const availableAudiences = collectAvailableAudiences(navData);
-  // Without departments the catalog is one virtual root: its top-level categories
-  // become navbar buttons (structural ones only while they still have children).
-  const catalogRoot = DEPARTMENTS_ON ? null : filteredNavData[0] || null;
-  const rootCategories = (catalogRoot?.categories || []).filter(
-    (c) => !c.parent && (c.hasProducts !== false || catalogRoot.categories.some((k) => k.parent === c._id)),
-  );
-  const toggleMenu = (key) => setOpenMenu((open) => (open === key ? null : key));
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
   // موبایل: باز بودن سرچ‌بارِ درون‌خطی (کل ردیف نوبار را موقتاً جایگزین می‌کند)
-  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
 
-  const desktopSearchRef = useRef(null);
-  const mobileSearchRef = useRef(null);
+  const searchRef = useRef(null);
   const debounceRef = useRef(null);
 
   const userDisplayName = getUserFullName(user, user?.userName || "");
@@ -817,16 +624,9 @@ useEffect(() => {
 
   useEffect(() => {
     const handler = (e) => {
-      const isInsideSearch =
-        desktopSearchRef.current?.contains(e.target) ||
-        mobileSearchRef.current?.contains(e.target);
-
-      if (!desktopMenuRef.current?.contains(e.target)) setOpenMenu(null);
-      if (!isInsideSearch) {
+      if (!searchRef.current?.contains(e.target)) {
         setShowSearchDropdown(false);
-        setIsDesktopSearchOpen(false);
-        // کلیک بیرون از سرچ‌بار/دراپ‌داون → بستن سرچ‌بارِ موبایل هم
-        setIsMobileSearchOpen(false);
+        setIsSearchOpen(false);
       }
     };
     document.addEventListener("pointerdown", handler, true);
@@ -870,31 +670,20 @@ useEffect(() => {
 
   useEffect(() => {
     setIsCategoryOpen(false);
-    setOpenMenu(null);
   }, [pathname]);
 
   useEffect(() => {
     const onKey = (e) => {
       if (e.key !== "Escape") return;
-      setOpenMenu(null);
-      setIsDesktopSearchOpen(false);
+      setIsCategoryOpen(false);
+      setIsSearchOpen(false);
       setShowSearchDropdown(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const openDesktopSearch = () => {
-    setIsDesktopSearchOpen(true);
-    setOpenMenu(null);
-    requestAnimationFrame(() => desktopSearchInputRef.current?.focus());
-  };
-  const closeDesktopSearch = () => {
-    setIsDesktopSearchOpen(false);
-    closeSearch();
-  };
-
-  const mobileActionButtonClass =
+  const actionButtonClass =
     "flex h-8 w-8 items-center justify-center rounded-[6px] text-white transition-colors hover:bg-white/10 hover:text-[var(--color-primary)]";
 
   return (
@@ -903,201 +692,15 @@ useEffect(() => {
       {topBanner && <TopBanner key={JSON.stringify(topBanner)} banner={topBanner} />}
       <div className={topBanner ? "h-0" : "contents"}>
       <nav
-        onMouseLeave={() => setIsCategoryOpen(false)}
         className={`${topBanner ? "relative" : "fixed top-0 right-0 left-0"} z-50 bg-[#20232ae6] border-b border-white/10 ${NAV_HEIGHT}`}
       >
-        {/* ===== DESKTOP ===== */}
-        <div className="site-container hidden lg:block h-full">
-          {/* Leaving the bar + its open panel (one area) closes the panel; the buttons still open it on click. */}
-          <div ref={desktopMenuRef} onMouseLeave={() => setOpenMenu(null)} className="relative flex items-center justify-between h-full gap-6">
-            <div className="flex items-center gap-5 h-full flex-shrink-0">
-              <div className="origin-right flex-shrink-0">
-                <Link href="/" prefetch={false}>
-                  <Image
-                    src={storeConfig.brand.logoLight || storeConfig.brand.logo}
-                    loading="eager"
-                    alt="logo"
-                    width={160}
-                    height={65}
-                    className="w-auto h-[55px] object-contain transition-transform duration-300 hover:scale-105"
-                  />
-                </Link>
-              </div>
-
-              <div className={DEPARTMENTS_ON ? "relative" : ""}>
-                <button
-                  type="button"
-                  aria-expanded={openMenu === "all"}
-                  onClick={() => toggleMenu("all")}
-                  className="flex items-center gap-2 px-4 py-2 bg-[var(--color-primary)] text-white rounded-[var(--radius)] whitespace-nowrap text-sm hover:bg-[var(--color-primary)]/90 transition-all"
-                >
-                  <HiOutlineViewGrid size={18} />
-                  <span>دسته‌بندی محصولات</span>
-                </button>
-
-                {DEPARTMENTS_ON && openMenu === "all" && navData.length > 0 && (
-                  <CategoryMenu
-                    navData={filteredNavData}
-                    onClose={() => setOpenMenu(null)}
-                    selectedAudience={selectedAudience}
-                    onSelectAudience={setSelectedAudience}
-                    availableAudiences={availableAudiences}
-                  />
-                )}
-              </div>
-
-              {/* top-level categories: each opens its own mega menu below the bar */}
-              {rootCategories.map((cat) => (
-                <button
-                  key={cat._id}
-                  type="button"
-                  aria-expanded={openMenu === cat._id}
-                  onClick={() => toggleMenu(cat._id)}
-                  className={`relative h-full flex items-center px-1 text-sm whitespace-nowrap transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-[var(--color-secondary)] after:transition-transform after:duration-300 ${openMenu === cat._id ? "text-white after:scale-x-100" : "text-gray-300 hover:text-white after:scale-x-0"}`}
-                >
-                  {cat.title}
-                </button>
-              ))}
-
-              {NAVIGATION_ITEMS.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  prefetch
-                  className="text-gray-300 hover:text-white transition-colors text-sm whitespace-nowrap"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-
-            {/* User + Search + Cart */}
-            <div className="flex items-center gap-3 flex-shrink-0">
-              {user ? (
-                <Link href="/p-user">
-                  <Button
-                    className="flex items-center gap-1.5 rounded-[var(--radius)] text-white border-white hover:bg-white hover:text-black transition-all"
-                    variant="outline"
-                    size="sm"
-                  >
-                    <FiUser size={15} />
-                    <span>{user.name || "User"}</span>
-                  </Button>
-                </Link>
-              ) : (
-                <Link href="/login-register">
-                  <Button
-                    className="rounded-[var(--radius)] text-white border-white hover:bg-white hover:text-black transition-all"
-                    variant="outline"
-                    size="sm"
-                  >
-                    ورود | ثبت‌نام
-                  </Button>
-                </Link>
-              )}
-
-              {user && BROADCASTS_ON && <UserNotificationBell />}
-
-              {/* Search: an icon next to the cart that slides a field open */}
-              <div ref={desktopSearchRef} className="relative flex items-center">
-                <div
-                  className={`overflow-hidden transition-all duration-500 ease-out ${isDesktopSearchOpen ? "w-72 opacity-100 ml-2" : "w-0 opacity-0"}`}
-                >
-                  <input
-                    ref={desktopSearchInputRef}
-                    type="search"
-                    tabIndex={isDesktopSearchOpen ? 0 : -1}
-                    placeholder="جستجو در محصولات..."
-                    aria-label="جستجو در محصولات"
-                    value={searchQuery}
-                    onChange={(e) => handleSearch(e.target.value)}
-                    onFocus={() => searchQuery.length >= 2 && setShowSearchDropdown(true)}
-                    className="h-10 w-72 border border-white/20 bg-white/10 px-3 text-sm text-white outline-none placeholder:text-gray-400 focus:border-white/60"
-                  />
-                </div>
-                <IconButton
-                  ariaLabel={isDesktopSearchOpen ? "بستن جستجو" : "جستجو"}
-                  className="bg-transparent border-white hover:bg-white text-white hover:text-black transition-all"
-                  variant="outline"
-                  onClick={isDesktopSearchOpen ? closeDesktopSearch : openDesktopSearch}
-                >
-                  {isDesktopSearchOpen ? <FiX size={20} /> : <FiSearch size={20} />}
-                </IconButton>
-
-                {isDesktopSearchOpen && showSearchDropdown && (
-                  <div className="absolute top-full left-0 mt-2 w-[22rem] bg-[#20232af2] border border-white/10 rounded-[var(--radius)] shadow-2xl z-[200]">
-                    {isSearching ? (
-                      <p className="text-center text-gray-400 text-sm py-6">
-                        در حال جستجو...
-                      </p>
-                    ) : searchResults.length > 0 ? (
-                      <div className="p-2 space-y-0.5">
-                        {searchResults.map((p) => (
-                          <SearchResultItem
-                            key={p._id}
-                            product={p}
-                            onClick={closeDesktopSearch}
-                          />
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-center text-gray-400 text-sm py-6">
-                        محصولی یافت نشد
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {CART_ON && <div
-                id="cart-nav-icon"
-                className="relative cursor-pointer"
-                onClick={() => setOpenCart(true)}
-              >
-                <IconButton
-                  ariaLabel="سبد خرید"
-                  className="bg-transparent border-white hover:bg-white text-white hover:text-black transition-all"
-                  variant="outline"
-                >
-                  <FiShoppingCart size={20} />
-                  {cartCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-[var(--color-primary)] text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full">
-                      {cartCount}
-                    </span>
-                  )}
-                </IconButton>
-              </div>}
-            </div>
-
-            {!DEPARTMENTS_ON && catalogRoot && openMenu === "all" && (
-              <AllCategoriesPanel
-                sport={catalogRoot}
-                roots={rootCategories}
-                onClose={() => setOpenMenu(null)}
-                selectedAudience={selectedAudience}
-              />
-            )}
-            {!DEPARTMENTS_ON && catalogRoot && openMenu && openMenu !== "all" && (
-              <RootCategoryPanel
-                sport={catalogRoot}
-                rootId={openMenu}
-                onClose={() => setOpenMenu(null)}
-                selectedAudience={selectedAudience}
-                onSelectAudience={setSelectedAudience}
-                availableAudiences={availableAudiences}
-              />
-            )}
-          </div>
-        </div>
-
-        {/* ===== MOBILE ===== */}
-        <div className="site-container lg:hidden relative flex h-full flex-col">
-          <div className="flex h-[64px] shrink-0 items-center">
-          {isMobileSearchOpen ? (
+        <div className="site-container relative flex h-full flex-col">
+          <div className="flex h-full shrink-0 items-center">
+          {isSearchOpen ? (
             /* حالت جستجو: سرچ‌بار درون‌خطی جایگزین کل ردیف نوبار می‌شود — از سمت آیکون باز می‌شود */
             <motion.div
               key="mobile-search"
-              ref={mobileSearchRef}
+              ref={searchRef}
               initial={{ opacity: 0, clipPath: "inset(0 0 0 100%)" }}
               animate={{ opacity: 1, clipPath: "inset(0 0 0 0%)" }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
@@ -1121,7 +724,7 @@ useEffect(() => {
               <button
                 type="button"
                 onClick={() => {
-                  setIsMobileSearchOpen(false);
+                  setIsSearchOpen(false);
                   closeSearch();
                 }}
                 aria-label="بستن جستجو"
@@ -1143,7 +746,7 @@ useEffect(() => {
                           product={p}
                           onClick={() => {
                             closeSearch();
-                            setIsMobileSearchOpen(false);
+                            setIsSearchOpen(false);
                           }}
                         />
                       ))}
@@ -1185,26 +788,28 @@ useEffect(() => {
 
             {/* سمت چپ: حساب کاربری، جستجو و سبد خرید (فقط آیکون) */}
             <div className="flex items-center justify-end gap-0.5">
+              {user && BROADCASTS_ON && <div className="hidden lg:block"><UserNotificationBell /></div>}
               <Link
                 href={user ? "/p-user" : "/login-register"}
                 aria-label={user ? `حساب کاربری ${userDisplayName}`.trim() : "ورود | ثبت‌نام"}
-                className={mobileActionButtonClass}
+                className={actionButtonClass}
               >
                 <FiUser size={18} />
               </Link>
 
               <button
                 type="button"
-                className={mobileActionButtonClass}
-                onClick={() => setIsMobileSearchOpen(true)}
+                className={actionButtonClass}
+                onClick={() => setIsSearchOpen(true)}
                 aria-label="جستجو"
               >
                 <FiSearch size={18} />
               </button>
 
               {CART_ON && <button
+                id="cart-nav-icon"
                 type="button"
-                className={`${mobileActionButtonClass} relative`}
+                className={`${actionButtonClass} relative`}
                 onClick={() => setOpenCart(true)}
                 aria-label="سبد خرید"
               >
