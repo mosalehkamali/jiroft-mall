@@ -39,13 +39,13 @@ export default function Footer({ footer = defaultSiteFooter() }) {
     <footer className="bg-[var(--color-dark)] text-white border-t border-white/10">
 
       <div className="site-container py-16">
+        {footer.logo ? (
+          <div className="mb-6 flex justify-center opacity-90">
+            <Image src={footer.logo} alt={brand.name} width={120} height={120} />
+          </div>
+        ) : null}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12">
           <div className="lg:col-span-2">
-            {footer.logo ? (
-              <div className="mb-6 opacity-90">
-                <Image src={footer.logo} alt={brand.name} width={120} height={120} />
-              </div>
-            ) : null}
             {footer.description ? (
               <p className="text-gray-300 mb-8 leading-relaxed text-sm whitespace-pre-line">{footer.description}</p>
             ) : null}
@@ -53,7 +53,7 @@ export default function Footer({ footer = defaultSiteFooter() }) {
             <div className="space-y-4">
               {contactRows.map(([Icon, value, href, ltr]) => (
                 <div key={value} className="flex items-center gap-3 text-gray-300 hover:text-white transition-colors group">
-                  <Icon className="shrink-0 text-[var(--color-primary)] group-hover:scale-110 transition-transform" size={20} />
+                  <Icon className="shrink-0 text-white group-hover:scale-110 transition-transform" size={20} />
                   {href ? (
                     <a href={href} className="text-sm" dir={ltr ? "ltr" : undefined}>{value}</a>
                   ) : (
@@ -74,7 +74,7 @@ export default function Footer({ footer = defaultSiteFooter() }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${SOCIAL_LABELS[key]} ${brand.name}`}
-                      className="text-white hover:text-[var(--color-primary)] transition-all duration-300 ease-in-out transform hover:-translate-y-1"
+                      className="text-white transition-transform duration-300 ease-in-out transform hover:-translate-y-1"
                     >
                       <Icon size={24} />
                     </a>
