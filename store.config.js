@@ -71,7 +71,7 @@ const storeConfig = {
   // offers, featuredLimitedEdition, brands, articles, athletes
   home: {
     title: "فروشگاه آنلاین پوشاک",
-    sections: ["hero", "banners", "bestSellers", "offers", "brands", "articles"],
+    sections: ["hero", "highlights", "banners", "bestSellers", "offers", "brands", "articles"],
   },
 
   // Product page extras. icon: shield | return | card | truck | store |

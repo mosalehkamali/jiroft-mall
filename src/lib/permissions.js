@@ -403,6 +403,17 @@ const SECTION_DEFINITIONS = [
         ],
       },
       {
+        key: "homeHighlights",
+        title: "مزیت‌ها و دسته‌بندی‌ها",
+        description: "مدیریت کارت‌های مزیت رقابتی و نمایش دسته‌بندی‌های صفحه اصلی",
+        path: "/p-admin/admin-home/highlights",
+        api: ["/api/admin/home-highlights"],
+        permissions: [
+          { key: "view", title: "مشاهده بخش" },
+          { key: "edit", title: "ویرایش بخش" },
+        ],
+      },
+      {
         key: "homeProductSliders",
         title: "اسلایدرهای محصول",
         description: "چیدمان «پرفروش‌ها» و «شگفت‌انگیزها»",
@@ -1067,6 +1078,7 @@ export const ADMIN_ROUTE_PERMISSIONS = {
   "/p-admin/admin-home/banners": ["homeBanners.view"],
   "/p-admin/admin-home/featured-articles": ["homeFeaturedArticles.view"],
   "/p-admin/admin-home/product-sliders": ["homeProductSliders.view"],
+  "/p-admin/admin-home/highlights": ["homeHighlights.view"],
   "/p-admin/admin-home/roland-garros": ["homeRolandGarros.view"],
   "/p-admin/admin-home/slider": ["homeSlider.view"],
   "/p-admin/admin-home/slider/create": ["homeSlider.edit"],

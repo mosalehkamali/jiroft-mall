@@ -1,5 +1,7 @@
 import "./storefront.css";
 import Hero from "@/components/features/hero/Hero";
+import HomeHighlights from "@/components/features/home/HomeHighlights";
+import { getHighlights } from "base/services/homeHighlights.service";
 import BannerSection from "@/components/banners/BannerSection";
 import SportsGrid from "@/components/features/sportsGrid/SportsGrid";
 import BestSellers from "@/components/features/bestSellers/BestSellers";
@@ -47,6 +49,7 @@ export const metadata = {
  * is never queried.
  */
 const SECTIONS = {
+  highlights: { load: getHighlights, render: (settings) => <HomeHighlights settings={settings} /> },
   hero: { load: () => SlideModel.find({ isActive: true }).sort({ priority: 1 }).lean(), render: (d) => <Hero slides={d} /> },
   banners: { render: () => <BannerSection /> },
   departments: {

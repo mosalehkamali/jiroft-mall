@@ -587,6 +587,7 @@ export default function Navbar({ navData: initialNavData = [], topBanner = null 
   const [isSearching, setIsSearching] = useState(false);
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
   // موبایل: باز بودن سرچ‌بارِ درون‌خطی (کل ردیف نوبار را موقتاً جایگزین می‌کند)
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   const searchRef = useRef(null);
   const debounceRef = useRef(null);

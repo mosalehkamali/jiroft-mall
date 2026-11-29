@@ -36,6 +36,12 @@ const HOME_SECTIONS = [
     desc: "مدیریت تصاویر، متون و ترتیب اسلایدهای صفحه اول.",
   },
   {
+    href: "/p-admin/admin-home/highlights",
+    icon: FiAward,
+    title: "مزیت‌ها و دسته‌بندی‌ها",
+    desc: "مدیریت کارت‌های زیر اسلایدر و نمایش نوار دسته‌بندی‌ها.",
+  },
+  {
     href: "/p-admin/admin-home/banners",
     icon: FiGrid,
     title: "بنرهای گرید",

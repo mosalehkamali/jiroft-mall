@@ -241,6 +241,7 @@ export const ADMIN_API_PERMISSIONS = {
     GET: "homeProductSliders.view",
     PUT: "homeProductSliders.edit",
   },
+  "/admin/home-highlights": { GET: "homeHighlights.view", PUT: "homeHighlights.edit" },
   "/admin/site-footer": { GET: "siteFooter.view", PUT: "siteFooter.edit" },
   "/admin/home-roland-garros": {
     GET: "homeRolandGarros.view",
