@@ -407,7 +407,7 @@ const SECTION_DEFINITIONS = [
         title: "مزیت‌ها و دسته‌بندی‌ها",
         description: "مدیریت کارت‌های مزیت رقابتی و نمایش دسته‌بندی‌های صفحه اصلی",
         path: "/p-admin/admin-home/highlights",
-        api: ["/api/admin/home-highlights"],
+        api: ["/api/admin/home-highlights", "/api/admin/home-gallery"],
         permissions: [
           { key: "view", title: "مشاهده بخش" },
           { key: "edit", title: "ویرایش بخش" },
@@ -1078,6 +1078,7 @@ export const ADMIN_ROUTE_PERMISSIONS = {
   "/p-admin/admin-home/banners": ["homeBanners.view"],
   "/p-admin/admin-home/featured-articles": ["homeFeaturedArticles.view"],
   "/p-admin/admin-home/product-sliders": ["homeProductSliders.view"],
+  "/p-admin/admin-home/gallery": ["homeHighlights.view"],
   "/p-admin/admin-home/highlights": ["homeHighlights.view"],
   "/p-admin/admin-home/roland-garros": ["homeRolandGarros.view"],
   "/p-admin/admin-home/slider": ["homeSlider.view"],

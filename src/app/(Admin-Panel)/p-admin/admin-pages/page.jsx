@@ -38,8 +38,14 @@ const HOME_SECTIONS = [
   {
     href: "/p-admin/admin-home/highlights",
     icon: FiAward,
-    title: "مزیت‌ها و دسته‌بندی‌ها",
-    desc: "مدیریت کارت‌های زیر اسلایدر و نمایش نوار دسته‌بندی‌ها.",
+    title: "مزیت‌های رقابتی",
+    desc: "ویرایش آیکون، عنوان و ترتیب کارت‌های مزیت.",
+  },
+  {
+    href: "/p-admin/admin-home/gallery",
+    icon: FiGrid,
+    title: "گالری دسته‌بندی‌ها",
+    desc: "انتخاب دسته‌های صفحه اصلی و تصویر اختصاصی هر دسته.",
   },
   {
     href: "/p-admin/admin-home/banners",
