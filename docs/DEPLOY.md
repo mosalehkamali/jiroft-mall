@@ -211,3 +211,43 @@ paymentMethods: ["ONLINE", "BANK_RECEIPT"],
 
 روی Vercel خودکار اجرا می‌شوند (`CRON_SECRET` باید تنظیم باشد). روی میزبانِ دیگر با `crontab` یا cron-job.org،
 با هدرِ `Authorization: Bearer <CRON_SECRET>`.
+
+## چابکان (به‌جای Vercel) — با CLI
+
+مرجع: https://docs.chabokan.net/deploy/ai/ و https://docs.chabokan.net/cloud-hosting/nextjs/
+
+**یک‌بار:**
+
+1. در پنل چابکان: ساخت سرویس جدید ← هاست ابری ← **NextJs** (نسخه‌ی Node: ‏24). نام دقیقِ سرویس را بردارید.
+2. تنظیمات ← متغیرهای محیطی ← «آپلود فایل .env» (همان `.env` پروژه). `NEXT_PUBLIC_SITE_URL` را آدرسِ دامنه‌ی
+   چابکان بگذارید. هر ذخیره یک deploy دوباره است. `.env` عمداً آپلود **نمی‌شود** (`.chabokignore`).
+3. روی کامپیوتر خودتان:
+   ```bash
+   npm install -g @chabokan.net/cli
+   chabok login            # ایمیل/موبایل و رمز را خودتان در ترمینال وارد کنید
+   chabok service list     # نام دقیق سرویس
+   ```
+4. اختیاری: فایل `chabok.json` در ریشه با `{ "service": "<نام سرویس>" }` تا هر بار نپرسد.
+
+**هر بار:**
+
+```bash
+npm run build                                  # اول محلی مطمئن شوید build سالم است
+chabok deploy --path . --service <نام سرویس>
+chabok service logs --service <نام سرویس>      # لاگِ جاریِ برنامه
+```
+
+چابکان روی سرور `npm install` ← `npm run build` ← `npm start` (پورت 3000) را اجرا می‌کند؛ پروژه تغییری نمی‌خواهد.
+پایانِ آپلود یعنی فقط «فایل رسید» — نتیجه‌ی build را در پنل: هاست ابری ← سرویس ← **استقرارها** ببینید.
+
+- **متغیر جاافتاده در پنل** همان خطایی است که دیده می‌شود: بدون `NEXT_PUBLIC_BASE_URL` ریدایرکت‌ها به
+  `localhost:3000` می‌روند و بدون `GOOGLE_CLIENT_*` ورود گوگل `oauth_unavailable` می‌دهد. `NEXT_PUBLIC_*` موقع build
+  در کد نوشته می‌شوند، پس بعد از تغییرشان یک‌بار `chabok deploy` بزنید.
+- **`.chabokignore`** جای `.gitignore` را برای آپلود می‌گیرد (ادغام نمی‌شوند)؛ قاعده‌ی تازه در `.gitignore` را آنجا هم بنویسید.
+- **مسیر دائمی لازم نیست**: عکس‌ها روی ImageKit‌اند و هر deploy فایل‌های قبلی را پاک می‌کند.
+- **کارهای زمان‌بندی‌شده** (`vercel.json`) روی چابکان اجرا نمی‌شوند — جدولِ بالا را با cron-job.org بسازید.
+- `@vercel/functions` (پاک‌کردن کشِ CDN) بیرون از Vercel کاری نمی‌کند؛ کشِ داخلیِ Next روی سرور است و با هر deploy خالی می‌شود.
+- آپلود قطع شد؟ اول وضعیتِ همان تلاش را در «استقرارها» ببینید، بعد در PowerShell:
+  `$env:CHABOK_API_URL="https://apihub.chabokanco.ir/fa/api/v1/"` (اینترنت داخلی) و دوباره deploy.
+- `npm install` روی سرور کند/قطع است؟ متغیرِ `NPM_CONFIG_REGISTRY=https://mirror2.chabokan.net/npm/` را در پنل اضافه کنید.
+- زرین‌پال IP ثابت می‌خواهد — IP خروجیِ سرویسِ چابکان را در پنل زرین‌پال ثبت کنید.
