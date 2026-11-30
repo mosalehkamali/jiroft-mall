@@ -14,9 +14,10 @@ import "swiper/css/pagination";
 import "swiper/css/navigation";
 
 export default function Hero({ slides = [] }) {
-  // Phones: a 4:3 frame (taller than a wide slide's own shape; the edges crop slightly). md+: the fixed cover frame.
+  // Phones (<md): a square frame showing the slide's mobileImage (1080×1080 recommended), or its main image cropped to fit.
+  // md+: the fixed cover frame with the main image.
   return (
-    <section className="relative w-full aspect-[4/3] md:aspect-auto md:h-[550px] lg:h-[650px] overflow-hidden bg-[var(--color-text)] group">
+    <section className="relative w-full aspect-square md:aspect-auto md:h-[550px] lg:h-[650px] overflow-hidden bg-[var(--color-text)] group">
       <Swiper
         modules={[Autoplay, Pagination, Navigation]}
         spaceBetween={0}
@@ -50,6 +51,7 @@ export default function Hero({ slides = [] }) {
                   <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-text)]/60 via-transparent to-transparent z-10" />
                   <ResponsiveImage
                     src={slide.image}
+                    mobileSrc={slide.mobileImage}
                     sizes="100vw"
                     loading={index === 0 ? "eager" : "lazy"}
                     fetchPriority={index === 0 ? "high" : "auto"}

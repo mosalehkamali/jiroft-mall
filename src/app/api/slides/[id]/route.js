@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import connectToDB from "base/configs/db";
 import Slide from "base/models/Slide";
 import requireAdminPermission from "@/lib/requireAdminPermission";
+import { isValidSlideMobileImage } from "@/lib/slideImage";
 
 
 export async function GET(req, { params }) {
@@ -77,12 +78,18 @@ export async function PUT(req, { params }) {
     const {
       position,
       image,
+      mobileImage,
       title,
       subtitle,
       link,
       priority,
       isActive,
     } = body;
+
+    // undefined = not about the mobile image; "" removes it.
+    if (mobileImage !== undefined && !isValidSlideMobileImage(mobileImage)) {
+      return NextResponse.json({ message: "تصویر موبایل نامعتبر است" }, { status: 400 });
+    }
 
     const existingSlide = await Slide.findById(id);
 
@@ -115,6 +122,7 @@ export async function PUT(req, { params }) {
 
     existingSlide.position = position ?? existingSlide.position;
     existingSlide.image = image ?? existingSlide.image;
+    if (mobileImage !== undefined) existingSlide.mobileImage = mobileImage;
     existingSlide.title = title ?? existingSlide.title;
     existingSlide.subtitle = subtitle ?? existingSlide.subtitle;
     existingSlide.link = link ?? existingSlide.link;

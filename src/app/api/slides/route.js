@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import connectToDB from "base/configs/db";
 import Slide from "base/models/Slide";
 import requireAdminPermission from "@/lib/requireAdminPermission";
+import { isValidSlideMobileImage } from "@/lib/slideImage";
 
 export async function POST(req) {
   const { denied } = await requireAdminPermission("homeSlider.edit");
@@ -11,7 +12,7 @@ export async function POST(req) {
     await connectToDB();
 
     const body = await req.json();
-    const { position, image, title, subtitle, link, priority, isActive } = body;
+    const { position, image, mobileImage = "", title, subtitle, link, priority, isActive } = body;
 
     // ولیدیشن ساده ولی جدی
     if (!position || !image) {
@@ -19,6 +20,10 @@ export async function POST(req) {
         { message: "position و image اجباری هستند" },
         { status: 400 }
       );
+    }
+
+    if (!isValidSlideMobileImage(mobileImage)) {
+      return NextResponse.json({ message: "تصویر موبایل نامعتبر است" }, { status: 400 });
     }
 
     // اگر priority نفرستادن، آخرین priority رو پیدا کن
@@ -35,6 +40,7 @@ export async function POST(req) {
     const newSlide = await Slide.create({
       position,
       image,
+      mobileImage,
       title,
       subtitle,
       link,

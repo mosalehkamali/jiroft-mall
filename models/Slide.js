@@ -13,6 +13,12 @@ const SlideSchema = new mongoose.Schema(
       required: true,
     },
 
+    // Optional phone image (<768px); "" = phones get `image`.
+    mobileImage: {
+      type: String,
+      default: "",
+    },
+
     title: {
       type: String,
       trim: true,

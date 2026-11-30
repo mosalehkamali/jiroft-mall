@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
   FiArrowRight, FiUploadCloud, FiLoader,
-  FiSave, FiLink, FiType, FiLayers, FiImage,
+  FiSave, FiLink, FiType, FiLayers, FiImage, FiTrash2,
 } from 'react-icons/fi';
 import Swal from 'sweetalert2';
 import { invalidateAdminCache } from '@/lib/adminCache';
@@ -21,11 +21,68 @@ const swalTheme = {
   rtl: true,
 };
 
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+
+async function uploadSlideImage(file) {
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('folder', 'slides');
+  const upRes = await fetch('/api/upload', { method: 'POST', body: fd });
+  const upData = await upRes.json();
+  if (!upRes.ok) throw new Error(upData.error || 'خطا در آپلود');
+  return upData.url;
+}
+
+// One drop area; the desktop and phone images share it.
+function ImagePicker({ id, label, hint, required, preview, onPick, onRemove, frameClass }) {
+  return (
+    <div>
+      <p className="text-xs font-bold text-gray-500 mb-1 flex items-center gap-1.5">
+        <FiImage size={12} style={{ color: 'var(--color-primary)' }} />
+        {label} {required && <span className="text-red-400">*</span>}
+      </p>
+      <p className="text-[11px] text-gray-400 mb-3">{hint}</p>
+      <div
+        className={`relative ${frameClass} rounded-xl border-2 border-dashed overflow-hidden flex flex-col items-center justify-center transition-all cursor-pointer group ${
+          preview ? 'border-[var(--color-primary)]/30' : 'border-gray-200 hover:border-[var(--color-primary)]/40'
+        }`}
+      >
+        {preview ? (
+          <>
+            <Image src={preview} alt="Preview" fill className="object-cover" />
+            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
+              <label htmlFor={id} className="cursor-pointer text-white font-bold text-sm flex items-center gap-2">
+                <FiUploadCloud size={18} /> تغییر تصویر
+              </label>
+              {onRemove && (
+                <button type="button" onClick={onRemove} className="text-white font-bold text-sm flex items-center gap-2">
+                  <FiTrash2 size={16} /> حذف
+                </button>
+              )}
+            </div>
+          </>
+        ) : (
+          <label htmlFor={id} className="flex flex-col items-center cursor-pointer text-gray-400 hover:text-[var(--color-primary)] transition-colors p-6 text-center">
+            <FiUploadCloud size={34} className="mb-3" />
+            <span className="text-sm font-bold">فایل را اینجا بکشید یا کلیک کنید</span>
+            <span className="text-xs mt-1 text-gray-300">حداکثر ۲ مگابایت — WebP، JPG، PNG، AVIF</span>
+          </label>
+        )}
+        <input id={id} type="file" className="hidden" onChange={onPick} accept="image/*" />
+      </div>
+    </div>
+  );
+}
+
 export default function SlideForm({ initialData = {}, mode = 'create', slideId }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState(initialData.image || null);
   const [file, setFile] = useState(null);
+  // Phone image: a picked file wins; otherwise the stored URL ("" = none, phones use the main image).
+  const [mobileImage, setMobileImage] = useState(initialData.mobileImage || '');
+  const [mobilePreview, setMobilePreview] = useState(initialData.mobileImage || null);
+  const [mobileFile, setMobileFile] = useState(null);
   const [formData, setFormData] = useState({
     title: initialData.title || '',
     subtitle: initialData.subtitle || '',
@@ -39,15 +96,35 @@ export default function SlideForm({ initialData = {}, mode = 'create', slideId }
     setFormData((p) => ({ ...p, [name]: type === 'checkbox' ? checked : value }));
   };
 
-  const handleImageChange = (e) => {
+  const pickFile = (e) => {
     const f = e.target.files[0];
-    if (!f) return;
-    if (f.size > 2 * 1024 * 1024) {
+    e.target.value = '';
+    if (!f) return null;
+    if (f.size > MAX_IMAGE_BYTES) {
       Swal.fire({ ...swalTheme, title: 'حجم فایل بیشتر از ۲ مگابایت است', icon: 'warning' });
-      return;
+      return null;
     }
+    return f;
+  };
+
+  const handleImageChange = (e) => {
+    const f = pickFile(e);
+    if (!f) return;
     setFile(f);
     setImagePreview(URL.createObjectURL(f));
+  };
+
+  const handleMobileImageChange = (e) => {
+    const f = pickFile(e);
+    if (!f) return;
+    setMobileFile(f);
+    setMobilePreview(URL.createObjectURL(f));
+  };
+
+  const removeMobileImage = () => {
+    setMobileFile(null);
+    setMobilePreview(null);
+    setMobileImage('');
   };
 
   const handleSubmit = async (e) => {
@@ -60,22 +137,15 @@ export default function SlideForm({ initialData = {}, mode = 'create', slideId }
     try {
       let imageUrl = initialData.image || '';
 
-      if (file) {
-        const fd = new FormData();
-        fd.append('file', file);
-        fd.append('folder', 'slides');
-        const upRes = await fetch('/api/upload', { method: 'POST', body: fd });
-        const upData = await upRes.json();
-        if (!upRes.ok) throw new Error(upData.error || 'خطا در آپلود');
-        imageUrl = upData.url;
-      }
+      if (file) imageUrl = await uploadSlideImage(file);
+      const mobileImageUrl = mobileFile ? await uploadSlideImage(mobileFile) : mobileImage;
 
       const endpoint = mode === 'edit' ? `/api/slides/${slideId}` : '/api/slides';
       const method = mode === 'edit' ? 'PUT' : 'POST';
       const res = await fetch(endpoint, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, image: imageUrl }),
+        body: JSON.stringify({ ...formData, image: imageUrl, mobileImage: mobileImageUrl }),
       });
 
       if (res.ok) {
@@ -114,32 +184,25 @@ export default function SlideForm({ initialData = {}, mode = 'create', slideId }
           className="bg-white rounded-2xl border p-5"
           style={{ borderColor: 'var(--color-border)' }}
         >
-          <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-            <FiImage size={12} style={{ color: 'var(--color-primary)' }} />
-            تصویر اسلاید {mode === 'create' && <span className="text-red-400">*</span>}
-          </p>
-          <div
-            className={`relative h-56 rounded-xl border-2 border-dashed overflow-hidden flex flex-col items-center justify-center transition-all cursor-pointer group ${
-              imagePreview ? 'border-[var(--color-primary)]/30' : 'border-gray-200 hover:border-[var(--color-primary)]/40'
-            }`}
-          >
-            {imagePreview ? (
-              <>
-                <Image src={imagePreview} alt="Preview" fill className="object-cover" />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <label htmlFor="slide-img" className="cursor-pointer text-white font-bold text-sm flex items-center gap-2">
-                    <FiUploadCloud size={18} /> تغییر تصویر
-                  </label>
-                </div>
-              </>
-            ) : (
-              <label htmlFor="slide-img" className="flex flex-col items-center cursor-pointer text-gray-400 hover:text-[var(--color-primary)] transition-colors p-8">
-                <FiUploadCloud size={38} className="mb-3" />
-                <span className="text-sm font-bold">فایل را اینجا بکشید یا کلیک کنید</span>
-                <span className="text-xs mt-1 text-gray-300">حداکثر ۲ مگابایت — WebP، JPG، PNG، AVIF</span>
-              </label>
-            )}
-            <input id="slide-img" type="file" className="hidden" onChange={handleImageChange} accept="image/*" />
+          <div className="grid gap-5 md:grid-cols-[2fr_1fr]">
+            <ImagePicker
+              id="slide-img"
+              label="تصویر اسلاید (دسکتاپ و تبلت)"
+              hint="پیشنهاد: ۱۹۲۰×۶۵۰ پیکسل"
+              required={mode === 'create'}
+              preview={imagePreview}
+              onPick={handleImageChange}
+              frameClass="h-56"
+            />
+            <ImagePicker
+              id="slide-img-mobile"
+              label="تصویر موبایل (اختیاری)"
+              hint="پیشنهاد: ۱۰۸۰×۱۰۸۰ پیکسل (مربع). خالی = همان تصویر دسکتاپ"
+              preview={mobilePreview}
+              onPick={handleMobileImageChange}
+              onRemove={removeMobileImage}
+              frameClass="h-56"
+            />
           </div>
         </motion.div>
 
