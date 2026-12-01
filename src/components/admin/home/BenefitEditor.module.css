@@ -1,0 +1,82 @@
+.editor {
+  --tint: var(--color-primary-soft);
+  --accent: var(--color-primary);
+  --line: var(--admin-border);
+  --surface: var(--admin-card);
+}
+.heading {
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 1.2rem;
+  background: linear-gradient(105deg, var(--surface) 35%, var(--tint));
+}
+.heading > span {
+  background: var(--surface);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.toolbar { padding: .85rem 1.1rem; }
+.toolbar button[type="submit"] { margin-inline-start: 0; }
+.list { display: grid; gap: 1.1rem; }
+.card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--admin-text) 5%, transparent);
+}
+.card:focus-within { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .65rem 1rem;
+  background: color-mix(in srgb, var(--tint) 40%, var(--surface));
+  border-bottom: 1px solid var(--line);
+}
+.cardHead h2 { min-width: 0; overflow-wrap: anywhere; }
+.cardHead button { flex-shrink: 0; background: var(--surface); }
+.cardHead button:enabled:hover { background: var(--tint); }
+.body { display: grid; align-items: start; gap: 1rem; padding: clamp(1rem, 2vw, 1.5rem); }
+.body :global(.be-label) { color: var(--admin-text); font-size: .8rem; line-height: 1.6; }
+.body :global(.be-input) { display: block; min-height: 2.75rem; border-radius: .65rem; padding: .6rem .8rem; }
+.body textarea { resize: vertical; }
+.artwork {
+  border: 1px dashed color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-radius: .8rem;
+  background: color-mix(in srgb, var(--tint) 35%, var(--surface));
+  padding: 1rem;
+}
+.artwork :global(.be-upload) { display: flex; justify-content: center; min-height: 2.75rem; }
+.destinations { display: flex; flex-wrap: wrap; gap: .5rem; }
+.destinations label {
+  flex: 1 1 8rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .55rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.destinations label:has(:checked) { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--tint); }
+.destinations input { accent-color: var(--accent); margin-inline-start: auto; }
+.destinations label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (min-width: 600px) {
+  .body { grid-template-columns: minmax(7rem, 24%) minmax(0, 1fr); }
+}
+@media (min-width: 1200px) {
+  .list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card { animation: enter .22s ease-out; transition: border-color .18s ease; }
+  .editor button, .destinations label { transition: background-color .18s, border-color .18s, box-shadow .18s; }
+}
+@keyframes enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}

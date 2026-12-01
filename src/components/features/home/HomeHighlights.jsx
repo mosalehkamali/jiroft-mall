@@ -10,7 +10,7 @@ export default async function HomeHighlights({ settings }) {
   const categories = gallery.enabled && gallery.items.length ? await getGalleryCategories() : [];
   const byId = new Map(categories.map(category => [category._id, category]));
   return <div dir="rtl">
-    <BenefitCards cards={settings.cards} />
+    <BenefitCards cards={settings.cards.filter(card => card.showOnHome !== false)} />
     {gallery.enabled && gallery.items.some(item => byId.has(item.categoryId)) && <nav className={styles.gallery} aria-label="دسته‌بندی‌های منتخب">
       {gallery.items.map(({ categoryId, image }) => {
         const category = byId.get(categoryId);

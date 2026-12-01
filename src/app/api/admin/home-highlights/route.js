@@ -18,10 +18,14 @@ export async function PUT(request) {
   const validText = (value, max) => typeof value === "string" && value.trim() && value.length <= max;
   if (!Array.isArray(body?.cards) || body.cards.length > 24 ||
       !body.cards.every(card => validText(card?.title, 80) && validText(card.subtitle, 240) &&
+        (card.showOnHome === undefined || typeof card.showOnHome === "boolean") &&
+        (card.showOnProduct === undefined || typeof card.showOnProduct === "boolean") &&
         typeof card.icon === "string" && card.icon.length <= 2048 && (!card.icon || /^https:\/\//i.test(card.icon)))) {
     return Response.json({ error: "اطلاعات کارت‌ها معتبر نیست." }, { status: 400 });
   }
-  const cards = body.cards.map(({ title, subtitle, icon }) => ({ title: title.trim(), subtitle: subtitle.trim(), icon }));
+  const cards = body.cards.map(({ title, subtitle, icon, showOnHome = true, showOnProduct = true }) => ({
+    title: title.trim(), subtitle: subtitle.trim(), icon, showOnHome, showOnProduct,
+  }));
 
   await connectToDB();
   await SiteSetting.findOneAndUpdate({ key: HIGHLIGHTS_KEY }, { $set: { "value.cards": cards } }, { upsert: true });
