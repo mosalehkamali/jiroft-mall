@@ -9,6 +9,7 @@ import { getUserFullName } from 'base/utils/userName'
 const fields = [
   ['name', 'نام', 'given-name', 'text'], ['lastName', 'نام خانوادگی', 'family-name', 'text'],
   ['email', 'ایمیل', 'email', 'email'], ['phone', 'تلفن همراه', 'tel', 'tel'],
+  ['instagram', 'آیدی اینستاگرام', 'off', 'text'],
 ]
 
 export default function ProfileModule() {

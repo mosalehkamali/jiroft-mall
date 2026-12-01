@@ -62,7 +62,7 @@ for (const status of [401, 404, 200]) {
     const mocks = {
       'next/server': nextServer,
       '@/lib/authProfile': { readAuthProfile: async () => ({ user, status }) },
-      'next/headers': {}, 'base/configs/db': {}, 'base/models/User': {}, 'base/utils/auth': {},
+      'next/headers': {}, 'base/configs/db': {}, 'base/models/User': {}, 'base/utils/auth': {}, '@/lib/instagramHandle': {},
     };
     const req = { nextUrl: { origin: 'https://tenador.com' } };
     const session = await load('src/app/api/auth/session/route.js', mocks).GET(req);
@@ -166,7 +166,7 @@ test('session server failures stay errors instead of being reported as a guest',
 
 test('private profile edits still reject guests', async () => {
   const { PATCH } = load('src/app/api/auth/profile/route.js', {
-    'next/server': nextServer, '@/lib/authProfile': {},
+    'next/server': nextServer, '@/lib/authProfile': {}, '@/lib/instagramHandle': {},
     'next/headers': { cookies: async () => ({ get: () => undefined }) },
     'base/configs/db': { default: async () => {} },
     'base/models/User': { default: { findById: () => { throw new Error('Unauthorized read'); } } },

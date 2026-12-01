@@ -1,4 +1,5 @@
 import { readAuthProfile } from "@/lib/authProfile";
+import { normalizeInstagramHandle, INSTAGRAM_HANDLE_ERROR } from "@/lib/instagramHandle";
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import connectToDB from 'base/configs/db';
@@ -39,7 +40,17 @@ export async function PATCH(req) {
     }
 
     const body = await req.json();
-    const { name, lastName, email, phone } = body;
+    const { name, lastName, email, phone, instagram } = body;
+
+    // آیدی اینستاگرام: رشته‌ی خالی = حذف، مقدار نامعتبر = ۴۰۰ (قبل از هر نوشتنی)
+    if (typeof instagram === 'string') {
+      if (!instagram.trim()) user.instagram = undefined;
+      else {
+        const handle = normalizeInstagramHandle(instagram);
+        if (!handle) return NextResponse.json({ message: INSTAGRAM_HANDLE_ERROR }, { status: 400 });
+        user.instagram = handle;
+      }
+    }
 
     // فیلدهای عمومی پروفایل (در دسترس همه کاربران)
     if (typeof name === 'string') user.name = name.trim();

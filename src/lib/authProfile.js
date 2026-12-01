@@ -11,7 +11,7 @@ export async function readAuthProfile() {
   if (!authUser?.userId) return { status: 401, user: null };
   await connectToDB();
   const user = await User.findById(authUser.userId)
-    .select("name lastName phone email avatar role walletBalance createdAt");
+    .select("name lastName phone email avatar instagram role walletBalance createdAt");
   if (!user) return { status: 404, user: null };
   return { status: 200, user: {
     id: user._id,
@@ -20,6 +20,7 @@ export async function readAuthProfile() {
     phone: user.phone,
     email: user.email,
     avatar: user.avatar,
+    instagram: user.instagram || "",
     role: user.role === "coach" ? "user" : user.role,
     walletBalance: user.walletBalance || 0,
     createdAt: user.createdAt,

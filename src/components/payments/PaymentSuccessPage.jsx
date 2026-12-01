@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import OrderFlowSelectionsView from "@/components/order/OrderFlowSelectionsView";
 import VariantSummary from "@/components/order/VariantSummary";
 import DownloadInvoiceButton from "@/components/order/DownloadInvoiceButton";
+import InstagramHandleModal from "@/components/payments/InstagramHandleModal";
 import { clearCart } from "@/lib/cart";
 import { clearPendingCheckout } from "@/lib/pendingCheckout";
 
@@ -73,6 +74,7 @@ export default function PaymentSuccessPage({ trackingCode }) {
 
     return (
         <div className="min-h-screen bg-[var(--color-background)] py-8 px-4">
+            {order && <InstagramHandleModal trackingCode={trackingCode} />}
             <div className="max-w-2xl mx-auto">
 
                 {/* Success Card */}

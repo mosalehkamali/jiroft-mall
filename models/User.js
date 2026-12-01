@@ -52,6 +52,9 @@ const UserSchema = new mongoose.Schema(
     name: { type: String, trim: true },
     lastName: { type: String, trim: true },
     avatar: { type: String },
+    // آیدی اینستاگرام (بدون @) برای اطلاع‌رسانی وضعیت سفارش در دایرکت —
+    // فقط از مسیر PATCH /api/auth/profile و با normalizeInstagramHandle نوشته می‌شود.
+    instagram: { type: String, trim: true },
 
     // ------------------
     // Roles

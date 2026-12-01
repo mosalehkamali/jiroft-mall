@@ -14,7 +14,7 @@ import {
   ArrowRight, User, Mail, Phone, Calendar, Save, Edit3, X,
   Shield, Wallet, Ban, CheckCircle2, MapPin,
   Package, CreditCard, Star, ChevronLeft,
-  Loader2, Hash
+  Loader2, Hash, AtSign
 } from 'lucide-react'
 
 // ⚠️ «مدیر کل» عمداً اینجا نیست (فاز ۳): نقشِ کسب‌وکاریِ کاربر و عضویتِ پنل
@@ -310,6 +310,19 @@ export default function AdminUserDetailsPage() {
                   )}
                 </div>
               ))}
+
+              {/* Instagram — فقط خواندنی؛ کاربر خودش از پروفایل/فاکتور ثبت می‌کند */}
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-gray-400 block">آیدی اینستاگرام</label>
+                <div className="flex items-center gap-2 text-xs font-bold text-gray-700 bg-gray-50/60 border border-gray-100 rounded-[var(--radius)] px-3 py-2">
+                  <AtSign size={14} className="text-gray-400" />
+                  {user.instagram ? (
+                    <a href={`https://instagram.com/${user.instagram}`} target="_blank" rel="noopener noreferrer" dir="ltr" className="font-mono text-[var(--color-primary)] hover:underline">
+                      {user.instagram}
+                    </a>
+                  ) : <span>ثبت نشده</span>}
+                </div>
+              </div>
 
               {/* Role */}
               <div className="space-y-1">
