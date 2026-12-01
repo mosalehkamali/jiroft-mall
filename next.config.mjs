@@ -26,6 +26,10 @@ const nextConfig = {
   //  - dynamic: صفحات داینامیک (لیست محصول، صفحات دسته/برند) ۳۰ ثانیه
   //  - static : صفحات ایستا/ISR تا ۳ دقیقه
   experimental: {
+    // The middleware buffers request bodies and cuts them at 10MB by default, which broke
+    // top-banner videos (up to 15MB, src/lib/topBanner.js) with a FormData parse error.
+    // /api/upload still enforces its own per-type limits.
+    proxyClientMaxBodySize: 16 * 1024 * 1024,
     staleTimes: {
       dynamic: 30,
       static: 180,
