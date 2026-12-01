@@ -48,7 +48,7 @@ export default function ProductCard({ product, onEdit, onDelete }) {
 
   return (
     <div
-      className="group relative bg-white flex flex-col h-full overflow-hidden transition-all duration-500 hover:shadow-[0_20px_40px_rgba(0,66,37,0.08)] hover:-translate-y-1"
+      className="group relative bg-white flex flex-col h-full overflow-hidden transition-all duration-500 hover:shadow-[0_20px_40px_color-mix(in_srgb,var(--color-primary)_8%,transparent)] hover:-translate-y-1"
       style={{
         border: '1px solid var(--admin-border)',
         borderRadius: 'var(--admin-radius)',

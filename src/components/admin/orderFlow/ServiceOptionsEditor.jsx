@@ -376,7 +376,7 @@ function OptionCard({
                 type="checkbox"
                 checked={Boolean(option.required)}
                 onChange={(e) => patch({ required: e.target.checked })}
-                className="h-3.5 w-3.5 accent-[var(--color-primary,#004225)]"
+                className="h-3.5 w-3.5 accent-[var(--color-primary)]"
               />
               <span className="text-[11px] font-bold text-slate-700">اجباری</span>
             </label>

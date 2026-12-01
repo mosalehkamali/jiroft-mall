@@ -22,7 +22,7 @@ import {
 const FLOW_TTL = { dedupingInterval: 60_000 };
 
 const COLORS = {
-  primary: "#004225",
+  primary: "var(--color-primary)",
   secondary: "#c9a84c",
   border: "var(--color-border)",
   muted: "var(--color-muted)",
@@ -163,7 +163,7 @@ export default function OrderFlowsClient() {
         <Link
           href="/p-admin/admin-order-flows/create"
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white shadow-sm transition-all hover:opacity-90 hover:shadow-md"
-          style={{ background: `linear-gradient(135deg, ${COLORS.primary}, #0a5c37)` }}
+          style={{ background: `linear-gradient(135deg, ${COLORS.primary}, var(--color-primary-dark))` }}
         >
           <FiPlus size={15} />
           فرایند جدید
@@ -304,9 +304,9 @@ function FlowCard({ flow, onToggle, onDelete }) {
             href={`/p-admin/admin-order-flows/edit/${flow._id}`}
             className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-all hover:opacity-90"
             style={{
-              background: `${COLORS.primary}12`,
+              background: "color-mix(in srgb, var(--color-primary) 7%, transparent)",
               color: COLORS.primary,
-              border: `1px solid ${COLORS.primary}25`,
+              border: "1px solid color-mix(in srgb, var(--color-primary) 15%, transparent)",
             }}
           >
             <FiEdit2 size={12} />

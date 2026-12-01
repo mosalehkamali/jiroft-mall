@@ -193,7 +193,7 @@ export default function FlowStepEditor({
             id="step-required"
             checked={Boolean(node.required)}
             onChange={(v) => onUpdate({ required: v })}
-            color="var(--color-primary, #004225)"
+            color="var(--color-primary)"
             label="انتخاب اجباری"
           />
 
@@ -304,7 +304,7 @@ export default function FlowStepEditor({
             onClick={onClose}
             className="w-full rounded-xl py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90"
             style={{
-              background: "linear-gradient(135deg, var(--color-primary, #004225), #0a5c37)",
+              background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))",
             }}
           >
             تمام

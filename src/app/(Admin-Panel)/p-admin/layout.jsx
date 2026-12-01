@@ -69,7 +69,6 @@ export default async function RootLayout({ children }) {
         <main className="min-h-screen overflow-x-clip">
           {/* نوبار سایت — رنگ‌های سایت (خارج از admin-scope) دست‌نخورده می‌مانند */}
           <SiteNavbar />
-          {/* از این‌جا به بعد داخل admin-scope هستیم: پریمری = سبز درباری، رادیوس = ۶ پیکسل */}
           <div className="admin-scope">
             <AdminPermissionProvider
               permissions={ctx.permissions}

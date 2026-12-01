@@ -255,9 +255,9 @@ function StepCardShell({
             onClick={onEdit}
             className="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-opacity hover:opacity-85"
             style={{
-              background: "rgba(0, 66, 37, 0.07)",
-              color: "var(--color-primary, #004225)",
-              border: "1px solid rgba(0, 66, 37, 0.18)",
+              background: "color-mix(in srgb, var(--color-primary) 7%, transparent)",
+              color: "var(--color-primary)",
+              border: "1px solid color-mix(in srgb, var(--color-primary) 18%, transparent)",
             }}
           >
             <FiEdit2 size={12} />

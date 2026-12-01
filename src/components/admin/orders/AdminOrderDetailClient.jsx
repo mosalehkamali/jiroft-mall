@@ -105,7 +105,7 @@ function readAdminThemeColor(token, fallback) {
 
 function getSwalTheme() {
   return {
-    confirmButtonColor: readAdminThemeColor("--color-primary", "#004225"),
+    confirmButtonColor: readAdminThemeColor("--color-primary", storeConfig.theme.colors.primary),
     cancelButtonColor: "#9ca3af",
     customClass: {
       popup: "rounded-2xl font-[Vazirmatn] text-right",

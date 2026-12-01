@@ -235,7 +235,7 @@ export default function AdminLayout({ children }) {
                 <span className={`relative flex-shrink-0 transition-all duration-200 ${isActive ? "text-[var(--color-secondary)]" : "group-hover:scale-110"}`}>
                   <Icon size={16} />
                   {!sidebarOpen && badge > 0 && (
-                    <span className="absolute -top-1.5 -left-1.5 w-2 h-2 rounded-full ring-2 ring-[#0f1a15]"
+                    <span className="absolute -top-1.5 -left-1.5 w-2 h-2 rounded-full ring-2 ring-[var(--admin-sidebar-bg)]"
                       style={{ background: "var(--color-secondary)" }} />
                   )}
                 </span>
@@ -281,7 +281,7 @@ export default function AdminLayout({ children }) {
         className="admin-main-mobile flex-1 flex flex-col min-h-screen min-w-0">
         {/* Header */}
         <header className="sticky top-[64px] lg:top-[75px] z-40 flex flex-nowrap items-center justify-between gap-2 px-2 sm:px-6 py-3 border-b"
-          style={{ background: "rgba(244,245,242,0.9)", backdropFilter: "blur(16px)", borderColor: "var(--admin-border)" }}>
+          style={{ background: "color-mix(in srgb, var(--admin-bg) 90%, transparent)", backdropFilter: "blur(16px)", borderColor: "var(--admin-border)" }}>
           <div className="flex flex-1 items-center gap-1 sm:gap-2 min-w-0">
             {/* همبرگر — فقط موبایل: باز کردن ساید‌بار */}
             <button type="button" aria-label="باز کردن منو" onClick={() => setMobileOpen(true)}
@@ -344,7 +344,7 @@ export default function AdminLayout({ children }) {
               <div className="w-7 h-7 overflow-hidden flex items-center justify-center text-white text-xs font-bold"
                 style={{ background: "var(--color-primary)", borderRadius: "var(--admin-radius)" }}>
                 <img
-                  src={`https://ui-avatars.com/api/?name=${encodeURIComponent(admin?.name || "Admin")}&background=004225&color=fff&size=56`}
+                  src={`https://ui-avatars.com/api/?name=${encodeURIComponent(admin?.name || "Admin")}&background=${storeConfig.theme.colors.primary.slice(1)}&color=fff&size=56`}
                   alt="" className="w-full h-full object-cover" />
               </div>
               <div className="hidden md:block">

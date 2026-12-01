@@ -63,7 +63,7 @@ export default function OptionImageInput({
           disabled={uploading}
           aria-label={value ? "تغییر تصویر" : label}
           title={value ? "تغییر تصویر" : label}
-          className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg border border-dashed border-gray-300 bg-white transition-colors hover:border-[var(--color-primary,#004225)] disabled:opacity-60"
+          className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg border border-dashed border-gray-300 bg-white transition-colors hover:border-[var(--color-primary)] disabled:opacity-60"
         >
           {uploading ? (
             <FiLoader className="animate-spin text-gray-400" size={15} />

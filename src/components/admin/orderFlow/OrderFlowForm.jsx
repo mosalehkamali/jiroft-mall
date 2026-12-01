@@ -8,7 +8,7 @@ import OrderFlowBuilder from "./OrderFlowBuilder";
 import { FiCheck, FiAlertTriangle, FiSave, FiEdit3 } from "react-icons/fi";
 
 const COLORS = {
-  primary: "#004225",
+  primary: "var(--color-primary)",
   secondary: "#c9a84c",
   border: "var(--color-border)",
   muted: "var(--color-muted)",
@@ -145,7 +145,7 @@ export default function OrderFlowForm({ initialFlow = null }) {
               onClick={() => saveRef.current?.()}
               disabled={isSaving}
               className="flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
-              style={{ background: `linear-gradient(135deg, ${COLORS.primary}, #0a5c37)` }}
+              style={{ background: `linear-gradient(135deg, ${COLORS.primary}, var(--color-primary-dark))` }}
             >
               {isSaving ? (
                 <>

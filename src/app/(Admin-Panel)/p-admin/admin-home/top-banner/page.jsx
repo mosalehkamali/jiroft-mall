@@ -86,7 +86,7 @@ function MediaField({ icon: Icon, title, size, hint, value, onChange, onBusy, di
     <div className="flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-[var(--admin-radius)] bg-[var(--admin-primary-soft,#e8efe9)] text-[var(--color-primary)]">
+          <span className="grid size-9 place-items-center rounded-[var(--admin-radius)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
             <Icon size={18} />
           </span>
           <div>
@@ -102,7 +102,7 @@ function MediaField({ icon: Icon, title, size, hint, value, onChange, onBusy, di
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files?.[0]); }}
         className={`relative flex min-h-36 flex-col items-center justify-center overflow-hidden rounded-[var(--admin-radius-lg)] border-2 border-dashed transition-colors ${
-          over ? "border-[var(--color-primary)] bg-[var(--admin-primary-soft,#e8efe9)]" : value ? "border-[var(--admin-border)] bg-[repeating-conic-gradient(#f3f4f1_0%_25%,#fff_0%_50%)] bg-[length:16px_16px]" : "border-[var(--admin-border-strong)] bg-[var(--admin-bg)]"
+          over ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)]" : value ? "border-[var(--admin-border)] bg-[repeating-conic-gradient(#f3f4f1_0%_25%,#fff_0%_50%)] bg-[length:16px_16px]" : "border-[var(--admin-border-strong)] bg-[var(--admin-bg)]"
         }`}
       >
         {value ? (
@@ -284,7 +284,7 @@ export default function TopBannerPage() {
           <h1 className="text-xl font-bold text-[var(--admin-text)]">بنر بالای نوبار</h1>
           <p className="text-sm text-[var(--admin-text-muted)]">نوار تبلیغاتی که در همه‌ی صفحه‌ها بالای منو می‌ماند؛ تصویر، GIF یا ویدیوی کوتاه.</p>
         </div>
-        <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${saved?.enabled ? "bg-[var(--admin-primary-soft,#e8efe9)] text-[var(--admin-success)]" : "bg-gray-100 text-[var(--admin-text-muted)]"}`}>
+        <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${saved?.enabled ? "bg-[var(--color-primary-soft)] text-[var(--admin-success)]" : "bg-gray-100 text-[var(--admin-text-muted)]"}`}>
           <span className={`size-2 rounded-full ${saved?.enabled ? "bg-[var(--admin-success)]" : "bg-gray-400"}`} />
           {saved?.enabled ? "روی سایت فعال است" : "خاموش"}
         </span>

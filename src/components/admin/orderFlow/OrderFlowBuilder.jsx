@@ -49,7 +49,7 @@ import FlowStepCard, {
 import FlowStepEditor from "./FlowStepEditor";
 
 const COLORS = {
-  primary: "#004225",
+  primary: "var(--color-primary)",
   border: "var(--color-border)",
   muted: "var(--color-muted)",
   category: "#3b82f6",
@@ -389,7 +389,7 @@ export default function OrderFlowBuilder({
               onClick={handleSave}
               disabled={isSaving}
               className="flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
-              style={{ background: `linear-gradient(135deg, ${COLORS.primary}, #0a5c37)` }}
+              style={{ background: `linear-gradient(135deg, ${COLORS.primary}, var(--color-primary-dark))` }}
             >
               {isSaving ? (
                 <>
