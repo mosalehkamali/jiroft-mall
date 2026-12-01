@@ -17,6 +17,7 @@ import AdminLoader from '@/components/admin/AdminLoader';
 import { useAdminPermissions } from '@/components/admin/AdminPermissionProvider';
 import { ADMIN_REF_TTL } from '@/hooks/useAdminRefData';
 import { optimisticReorder } from '@/lib/adminCache';
+import { isVideoUrl } from '@/lib/mediaVideo';
 
 const swalTheme = {
   confirmButtonColor: 'var(--color-primary)',
@@ -172,12 +173,19 @@ export default function SliderManagement() {
 
                         {/* thumbnail */}
                         <div className="relative w-28 h-16 rounded-xl overflow-hidden bg-gray-100 flex-shrink-0 border border-gray-100">
-                          <Image
-                            src={slide.image || storeConfig.brand.imageFallback}
-                            alt={slide.title}
-                            fill
-                            className="object-cover"
-                          />
+                          {isVideoUrl(slide.image) ? (
+                            <>
+                              <video src={slide.image} className="absolute inset-0 size-full object-cover" muted loop playsInline autoPlay preload="metadata" />
+                              <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 text-[9px] font-bold text-white">ویدیو</span>
+                            </>
+                          ) : (
+                            <Image
+                              src={slide.image || storeConfig.brand.imageFallback}
+                              alt={slide.title}
+                              fill
+                              className="object-cover"
+                            />
+                          )}
                         </div>
 
                         {/* info */}

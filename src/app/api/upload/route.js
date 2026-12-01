@@ -3,7 +3,9 @@ import { cookies } from "next/headers";
 import { getImageKit } from "@/lib/imagekit";
 
 import { verifyToken } from "base/utils/auth";
-import { TOP_BANNER_FOLDER, TOP_BANNER_VIDEO_MAX_BYTES, topBannerExtraUploadKind } from "@/lib/topBanner";
+import { TOP_BANNER_FOLDER, topBannerExtraUploadKind } from "@/lib/topBanner";
+import { SLIDE_MEDIA_FOLDER } from "@/lib/slideImage";
+import { VIDEO_MAX_BYTES, isVideoFile } from "@/lib/mediaVideo";
 
 export const runtime = "nodejs";
 
@@ -41,7 +43,7 @@ export async function POST(req) {
   }
 
   // Bodies over the proxy limit (next.config.mjs) arrive cut off and fail to parse; refuse them cleanly first.
-  if (Number(req.headers.get("content-length")) > TOP_BANNER_VIDEO_MAX_BYTES + 512 * 1024) {
+  if (Number(req.headers.get("content-length")) > VIDEO_MAX_BYTES + 512 * 1024) {
     return NextResponse.json({ error: "حجم فایل نباید بیشتر از ۱۵ مگابایت باشد" }, { status: 413 });
   }
 
@@ -59,12 +61,16 @@ export async function POST(req) {
 
     // اعتبارسنجی نوع فایل (هم تصویر و هم PDF). برخی مرورگرها type را خالی می‌فرستند،
     // در این حالت به پسوند نام فایل اتکا می‌کنیم.
-    // The top banner alone also takes GIF and short MP4/WebM videos.
-    const bannerKind = folderInput === TOP_BANNER_FOLDER ? topBannerExtraUploadKind(file) : null;
+    // Two folders take more than images: the top banner (GIF + short MP4/WebM videos)
+    // and hero slides (MP4/WebM videos).
+    const extraKind =
+      folderInput === TOP_BANNER_FOLDER ? topBannerExtraUploadKind(file)
+      : folderInput === SLIDE_MEDIA_FOLDER && isVideoFile(file) ? "video"
+      : null;
     const isAllowedType =
       ALLOWED_MIME.includes(file.type) ||
       /\.(jpe?g|png|webp|avif|svg|pdf)$/i.test(file.name || "") ||
-      Boolean(bannerKind);
+      Boolean(extraKind);
     if (!isAllowedType) {
       return NextResponse.json(
         { error: "فرمت فایل نامعتبر است. فقط تصویر (JPG/PNG/WebP/AVIF/SVG) یا PDF مجاز است" },
@@ -72,10 +78,10 @@ export async function POST(req) {
       );
     }
 
-    const maxSize = bannerKind === "video" ? TOP_BANNER_VIDEO_MAX_BYTES : MAX_SIZE;
+    const maxSize = extraKind === "video" ? VIDEO_MAX_BYTES : MAX_SIZE;
     if (file.size > maxSize) {
       return NextResponse.json(
-        { error: `حجم فایل نباید بیشتر از ${bannerKind === "video" ? "۱۵" : "۵"} مگابایت باشد` },
+        { error: `حجم فایل نباید بیشتر از ${extraKind === "video" ? "۱۵" : "۵"} مگابایت باشد` },
         { status: 413 }
       );
     }

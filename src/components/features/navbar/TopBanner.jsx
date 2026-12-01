@@ -1,35 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import AutoVideo from "@/components/common/AutoVideo";
+import { MOBILE_QUERY, DESKTOP_QUERY } from "@/lib/mediaVideo";
 import { isTopBannerVideo } from "@/lib/topBanner";
 
 const MEDIA = "block h-auto w-full";
-const MOBILE_QUERY = "(max-width: 767px)"; // Tailwind's md
-const DESKTOP_QUERY = "(min-width: 768px)";
-
-// Muted + playsInline is what lets browsers (iOS included) autoplay it; no controls, like a GIF.
-// With `media`, the video is one of two CSS-switched elements: it loads nothing until its
-// breakpoint matches, then plays (and pauses again if the window crosses back).
-function BannerVideo({ src, className, onError, media }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!media) return;
-    const query = window.matchMedia(media);
-    const sync = () => {
-      const video = ref.current;
-      if (!video) return;
-      if (query.matches) video.play().catch(() => {});
-      else video.pause();
-    };
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, [media]);
-  return (
-    <video ref={ref} src={src} className={className} autoPlay={!media} preload={media ? "none" : "auto"}
-      muted loop playsInline aria-hidden="true" onError={onError} />
-  );
-}
 
 // One image or video for the whole width. The height comes from the file's own aspect ratio (never cropped).
 function BannerMedia({ image, mobileImage, onError }) {
@@ -37,7 +13,7 @@ function BannerMedia({ image, mobileImage, onError }) {
   const mobileVideo = isTopBannerVideo(mobileImage);
 
   if (!mobileImage || (!video && !mobileVideo)) {
-    if (video) return <BannerVideo src={image} className={MEDIA} onError={onError} />;
+    if (video) return <AutoVideo src={image} className={MEDIA} onError={onError} />;
     return (
       <picture>
         {mobileImage && <source media={MOBILE_QUERY} srcSet={mobileImage} />}
@@ -49,10 +25,10 @@ function BannerMedia({ image, mobileImage, onError }) {
   // a hidden image still downloads, which is fine at banner size.
   /* eslint-disable @next/next/no-img-element -- plain media, no Next optimisation needed for a banner */
   const mobile = mobileVideo
-    ? <BannerVideo src={mobileImage} className={`${MEDIA} md:hidden`} onError={onError} media={MOBILE_QUERY} />
+    ? <AutoVideo src={mobileImage} className={`${MEDIA} md:hidden`} onError={onError} media={MOBILE_QUERY} />
     : <img src={mobileImage} alt="" className={`${MEDIA} md:hidden`} onError={onError} />;
   const desktop = video
-    ? <BannerVideo src={image} className={`${MEDIA} hidden md:block`} onError={onError} media={DESKTOP_QUERY} />
+    ? <AutoVideo src={image} className={`${MEDIA} hidden md:block`} onError={onError} media={DESKTOP_QUERY} />
     : <img src={image} alt="" className={`${MEDIA} hidden md:block`} onError={onError} />;
   /* eslint-enable @next/next/no-img-element */
   return <>{mobile}{desktop}</>;

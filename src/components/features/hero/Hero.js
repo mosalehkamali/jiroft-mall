@@ -1,6 +1,8 @@
 "use client";
 
 import ResponsiveImage from "@/components/common/ResponsiveImage";
+import AutoVideo from "@/components/common/AutoVideo";
+import { DESKTOP_QUERY, MOBILE_QUERY, isVideoUrl } from "@/lib/mediaVideo";
 
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
@@ -12,6 +14,42 @@ import Link from "next/link";
 import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/navigation";
+
+const MEDIA_CLASS = "w-full h-full object-cover object-center transition-transform duration-[6000ms] ease-out";
+
+// A slide's background: image(s) exactly as before, or MP4/WebM videos. A video plays only
+// while its slide is the visible one; with a video on either breakpoint the two variants are
+// CSS-switched and each video loads only on its own breakpoint.
+function SlideMedia({ slide, index, isActive }) {
+  const style = { transform: isActive ? "scale(1.08)" : "scale(1)" };
+  const video = isVideoUrl(slide.image);
+  const mobileVideo = isVideoUrl(slide.mobileImage);
+  const image = (src, extra = "", mobileSrc) => (
+    <ResponsiveImage
+      src={src}
+      mobileSrc={mobileSrc}
+      sizes="100vw"
+      loading={index === 0 ? "eager" : "lazy"}
+      fetchPriority={index === 0 ? "high" : "auto"}
+      alt={slide.title}
+      className={`${MEDIA_CLASS} ${extra}`}
+      style={style}
+    />
+  );
+
+  if (!video && !mobileVideo) return image(slide.image, "", slide.mobileImage);
+  if (!slide.mobileImage) return <AutoVideo src={slide.image} className={MEDIA_CLASS} style={style} active={isActive} />;
+  return (
+    <>
+      {mobileVideo
+        ? <AutoVideo src={slide.mobileImage} className={`${MEDIA_CLASS} md:hidden`} style={style} active={isActive} media={MOBILE_QUERY} />
+        : image(slide.mobileImage, "md:hidden")}
+      {video
+        ? <AutoVideo src={slide.image} className={`${MEDIA_CLASS} hidden md:block`} style={style} active={isActive} media={DESKTOP_QUERY} />
+        : image(slide.image, "hidden md:block")}
+    </>
+  );
+}
 
 export default function Hero({ slides = [] }) {
   // Phones (<md): a square frame showing the slide's mobileImage (1080×1080 recommended), or its main image cropped to fit.
@@ -49,16 +87,7 @@ export default function Hero({ slides = [] }) {
                 {/* Background Image */}
                 <div className="absolute inset-0 z-0">
                   <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-text)]/60 via-transparent to-transparent z-10" />
-                  <ResponsiveImage
-                    src={slide.image}
-                    mobileSrc={slide.mobileImage}
-                    sizes="100vw"
-                    loading={index === 0 ? "eager" : "lazy"}
-                    fetchPriority={index === 0 ? "high" : "auto"}
-                    alt={slide.title}
-                    className="w-full h-full object-cover object-center transition-transform duration-[6000ms] ease-out"
-                    style={{ transform: isActive ? "scale(1.08)" : "scale(1)" }}
-                  />
+                  <SlideMedia slide={slide} index={index} isActive={isActive} />
                 </div>
 
                 {/* Content Overlay */}
@@ -79,13 +108,14 @@ export default function Hero({ slides = [] }) {
                       {slide.title}
                     </h2>
                     <p
-                      className="text-sm md:text-xl lg:text-2xl text-gray-100 mx-auto max-w-2xl leading-relaxed line-clamp-1 md:line-clamp-none mb-3 md:mb-6"
+                      className="text-sm md:text-xl lg:text-2xl text-gray-100 mx-auto max-w-2xl leading-relaxed mb-3 md:mb-6"
                       style={{ textShadow: "1px 1px 5px rgba(0,0,0,0.5)" }}
                     >
                       {slide.subtitle}
                     </p>
-                    <Link
-                      href={slide.link || "#"}
+                    {/* No link, no button: an empty link used to point «مشاهده بیشتر» at "#". */}
+                    {slide.link && <Link
+                      href={slide.link}
                       className="group inline-flex items-center justify-center gap-2 w-32 h-9 md:w-48 md:h-12 bg-transparent border-double border-2 border-white text-white rounded-[6px] font-bold text-xs md:text-base whitespace-nowrap select-none transition-all duration-300 ease-in-out hover:bg-white hover:text-[var(--color-primary)] hover:shadow-[0_0_20px_rgba(255,255,255,0.6)] hover:scale-[1.02]"
                     >
                       {/* متن دکمه */}
@@ -95,7 +125,7 @@ export default function Hero({ slides = [] }) {
                       <FiArrowLeft
                         className="text-lg sm:text-xl transition-transform duration-300 ease-in-out group-hover:-translate-x-1.5"
                       />
-                    </Link>
+                    </Link>}
                   </motion.div>
                 </div>
               </div>

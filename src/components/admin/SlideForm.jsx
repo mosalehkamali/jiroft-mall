@@ -11,6 +11,8 @@ import {
 } from 'react-icons/fi';
 import Swal from 'sweetalert2';
 import { invalidateAdminCache } from '@/lib/adminCache';
+import { SLIDE_MEDIA_FOLDER } from '@/lib/slideImage';
+import { VIDEO_ACCEPT, VIDEO_MAX_BYTES, isVideoFile, isVideoUrl } from '@/lib/mediaVideo';
 
 const swalTheme = {
   confirmButtonColor: 'var(--color-primary)',
@@ -26,15 +28,15 @@ const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 async function uploadSlideImage(file) {
   const fd = new FormData();
   fd.append('file', file);
-  fd.append('folder', 'slides');
+  fd.append('folder', SLIDE_MEDIA_FOLDER);
   const upRes = await fetch('/api/upload', { method: 'POST', body: fd });
   const upData = await upRes.json();
   if (!upRes.ok) throw new Error(upData.error || 'خطا در آپلود');
   return upData.url;
 }
 
-// One drop area; the desktop and phone images share it.
-function ImagePicker({ id, label, hint, required, preview, onPick, onRemove, frameClass }) {
+// One drop area; the desktop and phone media share it. `video` = the preview is a video file.
+function ImagePicker({ id, label, hint, required, preview, video, onPick, onRemove, frameClass }) {
   return (
     <div>
       <p className="text-xs font-bold text-gray-500 mb-1 flex items-center gap-1.5">
@@ -49,10 +51,13 @@ function ImagePicker({ id, label, hint, required, preview, onPick, onRemove, fra
       >
         {preview ? (
           <>
-            <Image src={preview} alt="Preview" fill className="object-cover" />
+            {video
+              ? <video src={preview} className="absolute inset-0 size-full object-cover" autoPlay muted loop playsInline />
+              : <Image src={preview} alt="Preview" fill className="object-cover" />}
+            {video && <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white">ویدیو</span>}
             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
               <label htmlFor={id} className="cursor-pointer text-white font-bold text-sm flex items-center gap-2">
-                <FiUploadCloud size={18} /> تغییر تصویر
+                <FiUploadCloud size={18} /> تغییر فایل
               </label>
               {onRemove && (
                 <button type="button" onClick={onRemove} className="text-white font-bold text-sm flex items-center gap-2">
@@ -65,10 +70,10 @@ function ImagePicker({ id, label, hint, required, preview, onPick, onRemove, fra
           <label htmlFor={id} className="flex flex-col items-center cursor-pointer text-gray-400 hover:text-[var(--color-primary)] transition-colors p-6 text-center">
             <FiUploadCloud size={34} className="mb-3" />
             <span className="text-sm font-bold">فایل را اینجا بکشید یا کلیک کنید</span>
-            <span className="text-xs mt-1 text-gray-300">حداکثر ۲ مگابایت — WebP، JPG، PNG، AVIF</span>
+            <span className="text-xs mt-1 text-gray-300">تصویر تا ۲ مگ (WebP، JPG، PNG، AVIF) — ویدیو تا ۱۵ مگ (MP4، WebM)</span>
           </label>
         )}
-        <input id={id} type="file" className="hidden" onChange={onPick} accept="image/*" />
+        <input id={id} type="file" className="hidden" onChange={onPick} accept={`image/*,${VIDEO_ACCEPT}`} />
       </div>
     </div>
   );
@@ -100,8 +105,13 @@ export default function SlideForm({ initialData = {}, mode = 'create', slideId }
     const f = e.target.files[0];
     e.target.value = '';
     if (!f) return null;
-    if (f.size > MAX_IMAGE_BYTES) {
-      Swal.fire({ ...swalTheme, title: 'حجم فایل بیشتر از ۲ مگابایت است', icon: 'warning' });
+    const video = isVideoFile(f);
+    if (!video && !f.type.startsWith('image/')) {
+      Swal.fire({ ...swalTheme, title: 'فقط تصویر یا ویدیوی MP4 / WebM', icon: 'warning' });
+      return null;
+    }
+    if (f.size > (video ? VIDEO_MAX_BYTES : MAX_IMAGE_BYTES)) {
+      Swal.fire({ ...swalTheme, title: `حجم فایل بیشتر از ${video ? '۱۵' : '۲'} مگابایت است`, icon: 'warning' });
       return null;
     }
     return f;
@@ -130,7 +140,7 @@ export default function SlideForm({ initialData = {}, mode = 'create', slideId }
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (mode === 'create' && !file) {
-      Swal.fire({ ...swalTheme, title: 'تصویر الزامی است', icon: 'warning' });
+      Swal.fire({ ...swalTheme, title: 'تصویر یا ویدیوی اسلاید الزامی است', icon: 'warning' });
       return;
     }
     setLoading(true);
@@ -187,16 +197,18 @@ export default function SlideForm({ initialData = {}, mode = 'create', slideId }
           <div className="grid gap-5 md:grid-cols-[2fr_1fr]">
             <ImagePicker
               id="slide-img"
-              label="تصویر اسلاید (دسکتاپ و تبلت)"
+              label="تصویر یا ویدیوی اسلاید (دسکتاپ و تبلت)"
               hint="پیشنهاد: ۱۹۲۰×۶۵۰ پیکسل"
               required={mode === 'create'}
               preview={imagePreview}
+              video={file ? isVideoFile(file) : isVideoUrl(imagePreview)}
               onPick={handleImageChange}
               frameClass="h-56"
             />
             <ImagePicker
               id="slide-img-mobile"
-              label="تصویر موبایل (اختیاری)"
+              label="تصویر یا ویدیوی موبایل (اختیاری)"
+              video={mobileFile ? isVideoFile(mobileFile) : isVideoUrl(mobilePreview)}
               hint="پیشنهاد: ۱۰۸۰×۱۰۸۰ پیکسل (مربع). خالی = همان تصویر دسکتاپ"
               preview={mobilePreview}
               onPick={handleMobileImageChange}
@@ -246,13 +258,16 @@ export default function SlideForm({ initialData = {}, mode = 'create', slideId }
           <div>
             <label className="flex items-center gap-1.5 text-xs font-bold text-gray-600 mb-1.5">
               <FiLink size={11} style={{ color: 'var(--color-primary)' }} /> لینک هدایت‌کننده
+              <span className="font-normal text-gray-400">(اختیاری)</span>
             </label>
+            <p className="text-[11px] text-gray-400 mb-1.5">اگر خالی بماند، دکمه‌ی «مشاهده بیشتر» روی اسلاید نمایش داده نمی‌شود.</p>
             <input
               name="link"
               value={formData.link}
               onChange={handleChange}
               placeholder="https://example.com/..."
               dir="ltr"
+              style={{ direction: 'ltr' }}
               className="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold text-left outline-none focus:border-[var(--color-primary)] focus:bg-white focus:ring-4 focus:ring-[var(--color-primary)]/10 transition-all"
             />
           </div>
