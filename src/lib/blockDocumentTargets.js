@@ -13,6 +13,7 @@ export const BLOCK_DOCUMENT_TARGETS = [
   // دسته‌ی برند، categoryArticles[].blocksBottom — پیش‌تر از این فهرست جا مانده بودند.
   { collection: "series", paths: ["articleBlocks", "articleBlocksBottom"] },
   { collection: "sports", paths: ["brochure.blocks"] },
+  { collection: "audiencepages", paths: ["brochure.blocks"] },
 ];
 
 export const getBlockPath = (doc, path) => path.split(".").reduce((value, key) => (value ? value[key] : undefined), doc);

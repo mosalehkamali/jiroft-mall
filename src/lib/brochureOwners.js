@@ -26,7 +26,22 @@ export const BROCHURE_OWNERS = {
     back: (id) => `/p-admin/admin-sports/edit/${id}`,
     editorRoute: "/p-admin/admin-sports/[sportId]/brochure",
   },
+  // صفحه‌ی مخاطب (مردانه/زنانه/بچگانه) — id همان اسلاگِ ثابتِ صفحه است.
+  audience: {
+    noun: "مخاطب",
+    permission: "audiencePages.edit",
+    api: (slug) => `/api/audience-pages/${slug}/brochure`,
+    editor: (slug) => `/p-admin/admin-pages/audience/${slug}/brochure`,
+    preview: (slug) => `/p-admin/admin-pages/audience/${slug}/brochure/preview`,
+    back: () => "/p-admin/admin-pages?tab=audience",
+    editorRoute: "/p-admin/admin-pages/audience/[slug]/brochure",
+    publicPath: (slug) => `/audience/${slug}`,
+  },
 };
+
+/** آدرسِ عمومیِ صفحه‌ای که بروشور جای محتوایش می‌نشیند. */
+export const brochurePublicPath = (owner, slug) =>
+  slug ? (BROCHURE_OWNERS[owner]?.publicPath?.(slug) ?? `/${slug}`) : null;
 
 export const brochureOwner = (owner) => {
   const config = BROCHURE_OWNERS[owner];

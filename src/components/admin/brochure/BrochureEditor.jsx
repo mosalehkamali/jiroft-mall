@@ -8,7 +8,7 @@ import Button from "@/components/admin/Button";
 import PageHeader from "@/components/admin/PageHeader";
 import BlockEditor from "@/components/admin/articles/BlockEditor";
 import { getApiErrorMessage } from "@/lib/apiClientError";
-import { brochureOwner } from "@/lib/brochureOwners";
+import { brochureOwner, brochurePublicPath } from "@/lib/brochureOwners";
 
 /**
  * ویرایشگرِ بروشور (برند، ورزش) — همان تجربه‌ی ویرایشگرِ مقاله (همان BlockEditor،
@@ -93,7 +93,7 @@ export default function BrochureEditor({ owner, ownerId }) {
     </div>;
   }
 
-  const liveUrl = persisted.status === "published" && persisted.hasBlocks && info?.slug ? `/${info.slug}` : null;
+  const liveUrl = persisted.status === "published" && persisted.hasBlocks ? brochurePublicPath(owner, info?.slug) : null;
   const ownerName = info?.title || info?.name || "";
   const openPreview = () => window.open(config.preview(ownerId), "_blank");
   const statusSelect = <label className="flex items-center gap-1.5 text-[11px] font-bold text-gray-500">

@@ -25,6 +25,7 @@ import "base/models/Admin";
 import "base/models/AdminRole";
 import "base/models/AdminActivity";
 import "base/models/AssistantQuota";
+import "base/models/AudiencePage";
 import "base/models/Article";
 import "base/models/ArticleCategory";
 import "base/models/ArticleRedirect";

@@ -32,6 +32,27 @@ export const TARGET_AUDIENCE_FILTER_VALUES = Object.freeze([
   TARGET_AUDIENCE.KIDS,
 ]);
 
+/**
+ * صفحه‌ی اختصاصیِ هر مخاطبِ قابل‌فیلتر (/audience/<slug>): بروشور یا لیستِ محصولاتِ
+ * همان مخاطب. «یونی سکس» صفحه ندارد — محصولاتش زیرِ مردانه و زنانه دیده می‌شوند.
+ * اسلاگ انگلیسی و ثابت است، چون هم آدرسِ عمومی است هم کلیدِ سندِ AudiencePage.
+ */
+export const AUDIENCE_PAGES = Object.freeze([
+  Object.freeze({ audience: TARGET_AUDIENCE.MEN, slug: "men" }),
+  Object.freeze({ audience: TARGET_AUDIENCE.WOMEN, slug: "women" }),
+  Object.freeze({ audience: TARGET_AUDIENCE.KIDS, slug: "kids" }),
+]);
+
+export const audiencePageBySlug = (slug) =>
+  AUDIENCE_PAGES.find((page) => page.slug === slug) || null;
+
+/** آدرسِ صفحه‌ی مخاطب، یا null برای مقداری که صفحه ندارد (یونی سکس، ناشناخته). */
+export function audiencePagePath(value) {
+  const normalized = normalizeTargetAudience(value);
+  const page = AUDIENCE_PAGES.find((item) => item.audience === normalized);
+  return page ? `/audience/${page.slug}` : null;
+}
+
 export const TARGET_AUDIENCE_SELECT_OPTIONS = Object.freeze(
   TARGET_AUDIENCE_VALUES.map((value) => Object.freeze({ value, label: value })),
 );

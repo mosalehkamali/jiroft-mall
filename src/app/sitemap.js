@@ -18,6 +18,7 @@ import {
 } from "base/utils/categorySportVisibility";
 import { isFeatureEnabled, isHrefEnabled } from "@/lib/features";
 import { catalogPath } from "@/lib/catalogPath";
+import { AUDIENCE_PAGES } from "base/utils/targetAudience";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 
@@ -170,6 +171,7 @@ export default async function sitemap() {
   const staticUrls = ([
     entry("", latestDate(products), "daily", 1),
     entry("/products", latestDate(products), "daily", 0.9),
+    ...AUDIENCE_PAGES.map(({ slug }) => entry(`/audience/${slug}`, latestDate(products), "daily", 0.8)),
     entry("/about", undefined, "monthly", 0.5),
     entry("/contact", undefined, "monthly", 0.5),
     entry("/faq", undefined, "monthly", 0.6),

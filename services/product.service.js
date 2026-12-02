@@ -42,6 +42,13 @@ export const getProducts = unstable_cache(
   { revalidate: 10800, tags: ["products"] }
 );
 
+/** صفحه‌ی مخاطب (/audience/<slug>): همان لیستِ /products، فقط محصولاتِ این مخاطب. */
+export const getAudienceProducts = unstable_cache(
+  async (targetAudience, offset = 0) => getProductListingPage({ filter: { targetAudience }, offset }),
+  ["audience-products-v1"],
+  { revalidate: 10800, tags: ["products"] }
+);
+
 /**
  * داده‌ی صفحه‌ی اصلی — فقط ۱۰ محصول برای هر اسلایدر (پرفروش‌ها و پیشنهادهای شگفت‌انگیز)
  * به‌جای واکشی کل محصولات. قیمت‌ها از قبل محاسبه و چسبانده شده‌اند.

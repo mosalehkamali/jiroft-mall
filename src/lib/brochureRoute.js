@@ -12,8 +12,11 @@ import requireAdminPermission from "@/lib/requireAdminPermission";
  *
  * GET پیش‌نویس را هم برمی‌گرداند، پس پشتِ مجوزِ ویرایش است؛ نسخه‌ی عمومی فقط از
  * miniArticle.service و فقط با status = published خوانده می‌شود.
+ *
+ * `find(id)` یک Query برمی‌گرداند (یا null = «پیدا نشد»)؛ پیش‌فرض findById است و
+ * صفحه‌ی مخاطب، که با اسلاگ شناخته می‌شود، آن را عوض می‌کند.
  */
-export function brochureRouteHandlers({ Model, param, permission, noun, revalidateTags }) {
+export function brochureRouteHandlers({ Model, param, permission, noun, revalidateTags, find = (id) => Model.findById(id) }) {
   const notFound = () => apiError(`${noun} پیدا نشد`, 404);
 
   async function GET(req, { params }) {
@@ -23,7 +26,8 @@ export function brochureRouteHandlers({ Model, param, permission, noun, revalida
     try {
       await connectToDB();
       const id = (await params)[param];
-      const doc = await Model.findById(id).select("+brochure name title slug").lean();
+      const query = find(id);
+      const doc = query ? await query.select("+brochure name title slug").lean() : null;
       if (!doc) return notFound();
       return NextResponse.json({
         owner: { _id: doc._id, name: doc.name, title: doc.title, slug: doc.slug },
@@ -41,7 +45,8 @@ export function brochureRouteHandlers({ Model, param, permission, noun, revalida
     try {
       await connectToDB();
       const id = (await params)[param];
-      const doc = await Model.findById(id).select("+brochure");
+      const query = find(id);
+      const doc = query ? await query.select("+brochure") : null;
       if (!doc) return notFound();
 
       const errors = {};

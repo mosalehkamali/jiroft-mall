@@ -16,11 +16,11 @@ import {
   productMatchesAttrFilters,
 } from "@/lib/attributeFilters";
 
-export default function ProductListClient({ products: initialProducts, totalResults, rate, initialOffset = 0, filterableAttributes = [] }) {
+export default function ProductListClient({ products: initialProducts, totalResults, rate, initialOffset = 0, filterableAttributes = [], listingFilter = {} }) {
   const { products, isLoadingMore, loadedOffset } = useDeferredProducts(
     initialProducts,
     totalResults,
-    {},
+    listingFilter,
     initialOffset,
   );
   const [searchTerm, setSearchTerm] = useState("");

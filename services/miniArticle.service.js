@@ -16,9 +16,14 @@ import connectToDB from "base/configs/db";
 import Brand from "base/models/Brand";
 import Serie from "base/models/Serie";
 import Sport from "base/models/Sport";
+import AudiencePage from "base/models/AudiencePage";
 
 const toObjectId = (value) =>
   value && mongoose.isValidObjectId(value) ? new mongoose.Types.ObjectId(String(value)) : null;
+const byId = (id) => {
+  const _id = toObjectId(id);
+  return _id ? { _id } : null;
+};
 
 /**
  * هر مینی‌مقاله دو بخش دارد: بالای صفحه و پایینِ آن. شکلِ خروجی همیشه
@@ -60,13 +65,12 @@ export async function getSerieArticleBlocks(serieId) {
  * بروشورِ منتشرشده‌ی یک صاحب (برند یا ورزش)، یا null. پیش‌نویس هرگز برنمی‌گردد —
  * شرطِ status در خودِ کوئری است، پس محتوای منتشرنشده اصلاً از دیتابیس بیرون نمی‌آید.
  */
-async function getPublishedBrochure(Model, ownerId) {
-  const owner = toObjectId(ownerId);
-  if (!owner) return null;
+async function getPublishedBrochure(Model, match) {
+  if (!match) return null;
 
   await connectToDB();
   const doc = await Model.findOne(
-    { _id: owner, "brochure.status": "published" },
+    { ...match, "brochure.status": "published" },
     { brochure: 1 },
   ).lean();
   const blocks = doc?.brochure?.blocks;
@@ -75,12 +79,18 @@ async function getPublishedBrochure(Model, ownerId) {
 }
 
 export const getPublishedBrandBrochure = unstable_cache(
-  (brandId) => getPublishedBrochure(Brand, brandId),
+  (brandId) => getPublishedBrochure(Brand, byId(brandId)),
   ["published-brand-brochure-v1"],
   { revalidate: 10800, tags: ["brands"] },
 );
 export const getPublishedSportBrochure = unstable_cache(
-  (sportId) => getPublishedBrochure(Sport, sportId),
+  (sportId) => getPublishedBrochure(Sport, byId(sportId)),
   ["published-sport-brochure-v1"],
   { revalidate: 10800, tags: ["sports"] },
+);
+// صفحه‌ی مخاطب با اسلاگِ ثابتش (men/women/kids) شناخته می‌شود، نه _id.
+export const getPublishedAudienceBrochure = unstable_cache(
+  (slug) => getPublishedBrochure(AudiencePage, typeof slug === "string" ? { slug } : null),
+  ["published-audience-brochure-v1"],
+  { revalidate: 10800, tags: ["audience-pages"] },
 );

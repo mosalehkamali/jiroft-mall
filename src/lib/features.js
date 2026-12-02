@@ -50,7 +50,12 @@ export const FEATURES = {
     paths: ["/api/sports"],
     modules: ["sports"],
   },
-  targetAudience: { label: "مخاطب هدف" },
+  targetAudience: {
+    label: "مخاطب هدف",
+    // صفحه‌های مخاطب (/audience/<slug>) و بروشورشان
+    paths: ["/audience", "/api/audience-pages", "/p-admin/admin-pages/audience"],
+    modules: ["audiencePages"],
+  },
   technicalStats: { label: "شاخص‌های فنی" },
   compare: {
     label: "مقایسه محصولات",

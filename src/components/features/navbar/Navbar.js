@@ -30,6 +30,7 @@ import {
 } from "@/lib/navbarAudience";
 import { isFeatureEnabled, isHrefEnabled } from "@/lib/features";
 import { catalogPath } from "@/lib/catalogPath";
+import { audiencePagePath } from "base/utils/targetAudience";
 
 // لینک‌های کنارِ دکمه‌ی دسته‌بندی — از store.config.js؛ لینکِ قابلیتِ خاموش حذف می‌شود.
 const NAVIGATION_ITEMS = (storeConfig.navigation?.header || []).filter((item) => isHrefEnabled(item.href));
@@ -121,6 +122,23 @@ function AudienceTabs({ selected, onSelect, availableAudiences, className = "" }
 // categories at once: each top-level category as a heading, everything under it as links.
 const ALL_TAB = "همه";
 
+// دکمه‌ی «همه‌ی محصولاتِ این مخاطب» بالای دسته‌های هر تب: صفحه‌ی مخاطب
+// (/audience/<slug>)، یا /products برای «همه». null = تبی که صفحه ندارد.
+function AudienceProductsLink({ audience, onClick, className = "" }) {
+  const href = audience ? audiencePagePath(audience) : "/products";
+  if (!href) return null;
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      className={`flex min-h-10 items-center justify-between gap-2 rounded-[6px] border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 px-3 py-2 text-xs font-bold text-white transition-colors hover:border-[var(--color-primary)]/70 hover:bg-[var(--color-primary)]/20 ${className}`}
+    >
+      {audience ? `مشاهده همه محصولات ${audience}` : "مشاهده همه محصولات"}
+      <FiChevronLeft size={16} aria-hidden="true" className="shrink-0 text-[var(--color-secondary)]" />
+    </Link>
+  );
+}
+
 function MobileMenuDrawer({ navData, onClose, selectedAudience, onSelectAudience }) {
   const audience = AUDIENCE_ON && AUDIENCE_OPTIONS.includes(selectedAudience) ? selectedAudience : null;
   // «همه» = the storefront's default view (kids-only categories live under «بچگانه», as on every listing).
@@ -171,6 +189,11 @@ function MobileMenuDrawer({ navData, onClose, selectedAudience, onSelectAudience
         )}
 
         <div role={AUDIENCE_ON ? "tabpanel" : undefined} className="min-h-0 flex-1 overflow-y-auto">
+          {AUDIENCE_ON && (
+            <div className="px-4 pt-4">
+              <AudienceProductsLink audience={audience} onClick={onClose} />
+            </div>
+          )}
           {roots.length > 0 ? (
             <div className="divide-y divide-white/[0.06]">
               {roots.map((cat) => {
@@ -343,6 +366,11 @@ function MobileCategoryDrawer({ navData, onClose, selectedAudience, onSelectAudi
         <div className="flex gap-1.5 overflow-x-auto px-3 py-2.5 border-b border-white/10 flex-shrink-0">
           <AudienceTabs selected={selectedAudience} onSelect={onSelectAudience} availableAudiences={availableAudiences} />
         </div>
+        )}
+        {AUDIENCE_ON && selectedAudience && (
+          <div className="px-3 py-2.5 border-b border-white/10 flex-shrink-0">
+            <AudienceProductsLink audience={selectedAudience} onClick={onClose} />
+          </div>
         )}
 
         {/* ───────── سقف: تب‌های دپارتمان (اسکرولِ افقی) ───────── */}

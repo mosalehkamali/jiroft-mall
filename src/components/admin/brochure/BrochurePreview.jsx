@@ -4,15 +4,21 @@ import { FiEdit3, FiExternalLink } from "react-icons/fi";
 import connectToDB from "base/configs/db";
 import Brand from "base/models/Brand";
 import Sport from "base/models/Sport";
+import AudiencePage from "base/models/AudiencePage";
 import { getAdminContext } from "@/lib/adminContext";
 import { canAccessAdminRoute } from "@/lib/permissions";
 import { resolveArticleEntities } from "base/services/publicArticle.service";
 import { isBrochureLive } from "@/lib/brandBrochure";
-import { brochureOwner } from "@/lib/brochureOwners";
+import { brochureOwner, brochurePublicPath } from "@/lib/brochureOwners";
 import PreviewCanvas from "@/components/admin/articles/PreviewCanvas";
 import { PREVIEW_FRAMES } from "@/lib/previewFrames";
 
-const MODELS = { brand: Brand, sport: Sport };
+// صفحه‌ی مخاطب با اسلاگ شناخته می‌شود، بقیه با _id.
+const FIND = {
+  brand: (id) => Brand.findById(id),
+  sport: (id) => Sport.findById(id),
+  audience: (slug) => AudiencePage.findOne({ slug }),
+};
 
 /**
  * پیش‌نمایشِ بروشور (برند، ورزش) — دقیقاً مثلِ پیش‌نمایشِ مقاله: کامپوننتِ سروری،
@@ -27,7 +33,7 @@ export default async function BrochurePreview({ owner, ownerId }) {
   if (!ctx?.can(config.permission)) notFound();
 
   await connectToDB();
-  const doc = await MODELS[owner].findById(ownerId).select("+brochure name title slug").lean().catch(() => null);
+  const doc = await FIND[owner](ownerId).select("+brochure name title slug").lean().catch(() => null);
   if (!doc) notFound();
 
   const blocks = doc.brochure?.blocks || [];
@@ -50,7 +56,7 @@ export default async function BrochurePreview({ owner, ownerId }) {
         </div>
         <div className="mr-auto flex flex-wrap items-center gap-2">
           {live && doc.slug ? (
-            <a href={`/${doc.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-[var(--admin-radius)] border px-4 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]" style={{ borderColor: "var(--admin-border)" }}>
+            <a href={brochurePublicPath(owner, doc.slug)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-[var(--admin-radius)] border px-4 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]" style={{ borderColor: "var(--admin-border)" }}>
               <FiExternalLink aria-hidden="true" /> مشاهده در سایت
             </a>
           ) : null}

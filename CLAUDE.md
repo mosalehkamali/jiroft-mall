@@ -653,6 +653,17 @@ npm run test:mini-articles
 npm run test:cdn-purge
 ```
 
+### Audience pages (`/audience/men|women|kids`)
+
+One page per filterable audience (`AUDIENCE_PAGES` in `utils/targetAudience.js`; «یونی سکس» has none — its
+products show under men and women). With a published brochure the page renders it (`BrandBrochure`, owner
+`audience` in `BROCHURE_OWNERS` — the same editor/preview/route as brand and sport); without one it lists that
+audience's products with the `/products` components, and `ProductListClient`'s `listingFilter` keeps the deferred
+pages inside the audience. `models/AudiencePage.js` stores only the brochure, keyed by the fixed slug and created
+on the first editor open (`brochureRouteHandlers` takes a `find` for that). Admin: «صفحات مخاطب» tab in
+`/p-admin/admin-pages` (`audiencePages.edit`). Navbar: every audience tab starts with «مشاهده همه محصولات …»
+→ `audiencePagePath()`. All of it belongs to `features.targetAudience`. `npm test -- audiencePages`.
+
 ### Block spacing: the default is zero
 
 Every block used to carry `my-9` (36px) through the shared `blockSection` class, and the spacing control's

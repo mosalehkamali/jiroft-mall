@@ -479,6 +479,15 @@ const SECTION_DEFINITIONS = [
           { key: "publish", title: "انتشار / برداشتن از انتشار صفحه" },
         ],
       },
+      {
+        key: "audiencePages",
+        title: "صفحات مخاطب",
+        description: "بروشورِ صفحه‌های مردانه، زنانه و بچگانه (بدونِ بروشور: لیستِ محصولات)",
+        path: "/p-admin/admin-pages",
+        api: ["/api/audience-pages"],
+        // مجموعه‌ی صفحه‌ها ثابت است (AUDIENCE_PAGES)؛ تنها محتوای قابل‌ویرایش بروشور است.
+        permissions: [{ key: "edit", title: "ویرایش بروشور صفحات مخاطب" }],
+      },
     ],
   },
 
@@ -1096,8 +1105,10 @@ export const ADMIN_ROUTE_PERMISSIONS = {
 
   // صفحات سایت — هابِ دو تبی (?tab=home | ?tab=content). مسیر پایه با هر کدام
   // از دو قابلیت باز می‌شود؛ تبِ صریح در ADMIN_TAB_PERMISSIONS دقیق می‌ماند.
-  "/p-admin/admin-pages": ["home.view", "pages.view", "siteFooter.view"],
+  "/p-admin/admin-pages": ["home.view", "pages.view", "siteFooter.view", "audiencePages.edit"],
   "/p-admin/admin-pages/[slug]": ["pages.edit"],
+  "/p-admin/admin-pages/audience/[slug]/brochure": ["audiencePages.edit"],
+  "/p-admin/admin-pages/audience/[slug]/brochure/preview": ["audiencePages.edit"],
 
   // محصولات و واریانت‌ها
   "/p-admin/admin-products": ["products.view"],
@@ -1166,7 +1177,7 @@ export const ADMIN_ROUTE_PERMISSIONS = {
  *   • src/app/(Admin-Panel)/p-admin/support/page.jsx
  *       VALID = { tickets, comments, messages } + router.replace(`?tab=`)
  *   • src/app/(Admin-Panel)/p-admin/admin-pages/page.jsx
- *       VALID = { home, content, footer } + router.replace(`?tab=`)
+ *       VALID = { home, content, footer, audience } + router.replace(`?tab=`)
  *
  * ⚠️ صفحه‌ی «مدیریت مالی» (financial/page.jsx) عمداً اینجا نیست: تب‌هایش
  * (bank / exchange / financing / review-credit) فقط useState محلی‌اند و هیچ
@@ -1178,6 +1189,7 @@ export const ADMIN_TAB_PERMISSIONS = {
   "/p-admin/admin-pages?tab=home": ["home.view"],
   "/p-admin/admin-pages?tab=content": ["pages.view"],
   "/p-admin/admin-pages?tab=footer": ["siteFooter.view"],
+  "/p-admin/admin-pages?tab=audience": ["audiencePages.edit"],
   "/p-admin/support?tab=tickets": ["tickets.view"],
   "/p-admin/support?tab=comments": ["comments.view"],
   "/p-admin/support?tab=messages": ["contactMessages.view"],
