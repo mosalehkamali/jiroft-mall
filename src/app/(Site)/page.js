@@ -99,11 +99,14 @@ export default async function Home() {
 
   return (
     <div className="storefront-edition">
-      {enabledSections.map((key, i) => (
-        <div key={key} data-home-section={key}>
-          {SECTIONS[key].render(JSON.parse(JSON.stringify(data[i] ?? null)), rate)}
-        </div>
-      ))}
+      {enabledSections.map((key, i) => {
+        if (key === "hero" && data[i].length === 0) return null;
+        return (
+          <div key={key} data-home-section={key}>
+            {SECTIONS[key].render(JSON.parse(JSON.stringify(data[i] ?? null)), rate)}
+          </div>
+        );
+      })}
     </div>
   );
 }
