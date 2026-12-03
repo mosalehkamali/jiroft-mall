@@ -48,3 +48,19 @@ export const brochureOwner = (owner) => {
   if (!config) throw new Error(`Unknown brochure owner: ${owner}`);
   return config;
 };
+
+// These two live here, not in brandBrochure.js, because client components need them:
+// brandBrochure.js imports the validator, and through it mongoose, which breaks the browser build.
+
+/** بروشور فقط وقتی جای صفحه‌ی صاحبش را می‌گیرد که منتشر شده و دست‌کم یک بلوک داشته باشد. */
+export function isBrochureLive(brochure) {
+  return brochure?.status === "published" && Array.isArray(brochure.blocks) && brochure.blocks.length > 0;
+}
+
+/**
+ * وضعیتی که کارتِ بروشور در فرمِ صاحبش نشان می‌دهد: draft/published، یا null وقتی
+ * بروشوری با بلوک وجود ندارد («بدون بروشور»).
+ */
+export function brochureStatusOf(brochure) {
+  return Array.isArray(brochure?.blocks) && brochure.blocks.length ? brochure.status : null;
+}

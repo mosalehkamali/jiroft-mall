@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FiEdit3, FiExternalLink, FiEye, FiPlus, FiUsers } from "react-icons/fi";
 import { AUDIENCE_PAGES } from "base/utils/targetAudience";
-import { BROCHURE_OWNERS } from "@/lib/brochureOwners";
-import { brochureStatusOf } from "@/lib/brandBrochure";
+import { BROCHURE_OWNERS, brochureStatusOf } from "@/lib/brochureOwners";
 import { useAdminPermissions } from "@/components/admin/AdminPermissionProvider";
 
 const config = BROCHURE_OWNERS.audience;
