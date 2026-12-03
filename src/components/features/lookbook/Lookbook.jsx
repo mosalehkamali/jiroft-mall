@@ -213,9 +213,6 @@ export default function Lookbook({ slides = [], rate }) {
               <span className="lb-figure">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={slide.image} alt="" draggable={false} decoding="async" loading={i < 3 || i > n - 3 ? "eager" : "lazy"} />
-                {tips?.index !== i && slide.hotspots.map((h, hi) => (
-                  <span key={hi} className="lb-hint" style={{ left: `${h.x}%`, top: `${h.y}%` }} aria-hidden="true" />
-                ))}
               </span>
             </div>
           ))}
@@ -234,14 +231,15 @@ export default function Lookbook({ slides = [], rate }) {
         </div>
 
         {n > 1 && (
-          <div className="lb-controls" dir="ltr">
-            <button type="button" className="lb-arrow" aria-label="استایل قبلی" onClick={() => navigate(-1)}><FiArrowLeft /></button>
+          <div className="lb-controls">
+            {/* راست‌به‌چپ: قبلی سمتِ راست (→)، بعدی سمتِ چپ (←) — همان ترتیبِ نقطه‌ها و جهتِ کشیدن */}
+            <button type="button" className="lb-arrow" aria-label="استایل قبلی" onClick={() => navigate(-1)}><FiArrowRight /></button>
             <div className="lb-dots">
               {slides.map((_, i) => (
                 <button key={i} type="button" aria-label={`استایل ${i + 1}`} aria-current={i === index} className={i === index ? "is-active" : ""} onClick={() => goTo(i)} />
               ))}
             </div>
-            <button type="button" className="lb-arrow" aria-label="استایل بعدی" onClick={() => navigate(1)}><FiArrowRight /></button>
+            <button type="button" className="lb-arrow" aria-label="استایل بعدی" onClick={() => navigate(1)}><FiArrowLeft /></button>
           </div>
         )}
       </div>
