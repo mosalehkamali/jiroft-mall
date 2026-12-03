@@ -129,6 +129,7 @@ export default function Lookbook({ slides = [], rate }) {
 
   // اندازه و حالتِ موبایل
   useLayoutEffect(() => {
+    if (!stageRef.current) return; // بدونِ اسلاید استندی رندر نمی‌شود (return null پایین)
     const media = window.matchMedia("(max-width: 767px)");
     const sync = () => setMobile(media.matches);
     sync();
@@ -144,6 +145,7 @@ export default function Lookbook({ slides = [], rate }) {
   }, []);
 
   useLayoutEffect(() => {
+    if (!stageRef.current) return;
     mobileRef.current = mobile;
     width.current = stageRef.current.clientWidth;
     draw();

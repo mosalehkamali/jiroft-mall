@@ -31,6 +31,9 @@ const nextConfig = {
   //  - dynamic: صفحات داینامیک (لیست محصول، صفحات دسته/برند) ۳۰ ثانیه
   //  - static : صفحات ایستا/ISR تا ۳ دقیقه
   experimental: {
+    // Build workers. Next defaults to (CPUs - 1); Chabokan reports 31 CPUs but far less RAM,
+    // and the build was "Killed" at "Collecting page data using 31 workers".
+    cpus: 2,
     // The middleware buffers request bodies and cuts them at 10MB by default, which broke
     // top-banner videos (up to 15MB, src/lib/topBanner.js) with a FormData parse error.
     // /api/upload still enforces its own per-type limits.
