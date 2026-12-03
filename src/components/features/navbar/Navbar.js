@@ -712,12 +712,36 @@ useEffect(() => {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Top banner: shown at the top of the page; once the page has scrolled past it, the sticky
+  // bar slides up by the banner's height so only the navbar stays. `top` (not transform): a
+  // transform would become the containing block of the drawers' `position: fixed` layers.
+  // The threshold is the banner's own height, so the space it leaves has already scrolled away.
+  const bannerBarRef = useRef(null);
+  const [bannerShift, setBannerShift] = useState(0);
+  useEffect(() => {
+    const bar = bannerBarRef.current;
+    if (!topBanner || !bar) return;
+    const update = () => {
+      const height = bar.querySelector("[data-top-banner]")?.offsetHeight || 0;
+      setBannerShift(height && window.scrollY > height ? height : 0);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update); // media loading late, close button, resize
+    observer.observe(bar);
+    return () => {
+      window.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, [topBanner]);
+
   const actionButtonClass =
     "flex h-8 w-8 items-center justify-center rounded-[6px] text-white transition-colors hover:bg-white/10 hover:text-[var(--color-primary)]";
 
   return (
     <>
-      <div className={topBanner ? "sticky top-0 z-50" : "contents"}>
+      <div ref={bannerBarRef} style={topBanner ? { top: -bannerShift } : undefined}
+        className={topBanner ? "sticky z-50 motion-safe:transition-[top] motion-safe:duration-300 motion-safe:ease-out" : "contents"}>
       {topBanner && <TopBanner key={JSON.stringify(topBanner)} banner={topBanner} />}
       <div className={topBanner ? "h-0" : "contents"}>
       <nav

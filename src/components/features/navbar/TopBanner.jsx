@@ -39,7 +39,7 @@ export default function TopBanner({ banner }) {
   if (closed) return null;
   const media = <BannerMedia image={banner.image} mobileImage={banner.mobileImage} onError={() => setClosed(true)} />;
   return (
-    <aside aria-label="بنر فروشگاه" className="relative w-full overflow-hidden">
+    <aside data-top-banner aria-label="بنر فروشگاه" className="relative w-full overflow-hidden">
       {banner.href ? (
         <a href={banner.href} aria-label="مشاهده صفحه معرفی‌شده در بنر" className="block">{media}</a>
       ) : media}
