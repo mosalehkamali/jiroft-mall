@@ -21,6 +21,11 @@ const productPagePreload = [
 const nextConfig = {
   reactCompiler: true,
 
+  // Skip the build's type-check step. The project is mostly JS with `strict` off, so the check
+  // finds next to nothing, and on Chabokan it pushed the build past the service's memory
+  // ("Killed" at "Running TypeScript"). Only the tsconfig is still validated.
+  typescript: { ignoreBuildErrors: true },
+
   // کش سمت‌کلاینت روتر: صفحاتی که یک‌بار بازدید/پری‌فچ شده‌اند تا این مدت
   // بدون درخواست مجدد به سرور نمایش داده می‌شوند (تجربه‌ی SPA و ناوبری آنی).
   //  - dynamic: صفحات داینامیک (لیست محصول، صفحات دسته/برند) ۳۰ ثانیه
