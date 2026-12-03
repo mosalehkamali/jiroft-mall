@@ -85,7 +85,7 @@ export const getHomeProducts = unstable_cache(
  * اگر هیچ شناسه‌ای پیکربندی نشده باشد، null برمی‌گرداند تا فراخواننده به منطقِ
  * پیش‌فرض برگردد (بدون رگرسیون پیش از پیکربندی توسط ادمین).
  */
-async function buildSliderList(ids, rate) {
+export async function buildSliderList(ids, rate) {
   if (!Array.isArray(ids) || ids.length === 0) return null;
 
   const products = await Product.find({ _id: { $in: ids }, isActive: true })

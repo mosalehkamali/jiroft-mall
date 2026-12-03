@@ -1,0 +1,334 @@
+/* استندِ استایل‌های صفحه‌ی اصلی — Lookbook.jsx / LookbookHotspots.jsx */
+
+.lb-section { padding: 16px 0 40px; overflow-x: clip; }
+.lb-wrap { max-width: 1400px; margin: 0 auto; padding: 0 16px; }
+
+.lb-stage {
+  --feet: 130px;     /* مرکزِ استند از پایینِ صحنه — جای پای مدل‌ها */
+  --model-h: 460px;
+  position: relative;
+  isolation: isolate; /* z-indexِ مدل‌ها و تولتیپ‌ها داخلِ صحنه می‌ماند، نه روی مودال‌ها و نوبار */
+  height: 640px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.lb-stage.is-ready { opacity: 1; }
+
+/* فروشگاه با theme.radius = 0 همه‌ی گوشه‌ها را با !important صاف می‌کند (StoreHead)؛
+   کارت‌ها و دکمه‌ها از همان قاعده پیروی می‌کنند، ولی استند و نقطه‌ها ذاتاً گردند.
+   سه کلاس تا specificity از (0,2,1)ِ آن قاعده بیشتر شود. */
+.lb-section .lb-stage .lb-podium-rim,
+.lb-section .lb-stage .lb-podium-top,
+.lb-section .lb-stage .lb-hint,
+.lb-section .lb-stage .lb-dot { border-radius: 50% !important; }
+.lb-section .lb-stage .lb-card-price { border-radius: 99px !important; }
+
+/* ── استند ─────────────────────────────────────────────── */
+.lb-podium {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  width: min(80%, 1120px);
+  height: 180px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.lb-podium-rim,
+.lb-podium-top { position: absolute; border-radius: 50%; }
+.lb-podium-rim {
+  inset: 18px 0 -18px;
+  background: linear-gradient(180deg, #dfe2e8 0%, #b8bcc7 100%);
+  box-shadow: 0 46px 70px -24px rgba(15, 23, 42, 0.28);
+}
+.lb-podium-top {
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 38%, #ffffff 0%, #f7f8fa 52%, #e8eaee 100%);
+  box-shadow: inset 0 -8px 18px rgba(15, 23, 42, 0.07), inset 0 2px 0 #fff;
+}
+
+/* ── مدل‌ها ─────────────────────────────────────────────── */
+.lb-item {
+  position: absolute;
+  left: 50%;
+  bottom: var(--feet);
+  transform-origin: 50% 100%;
+  will-change: transform, filter;
+  cursor: pointer;
+  outline: none;
+}
+.lb-item:focus-visible .lb-figure img { outline: 2px solid var(--color-primary); outline-offset: 4px; border-radius: 8px; }
+.lb-figure { position: relative; display: block; }
+.lb-figure img {
+  display: block;
+  height: var(--model-h);
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+.lb-floor-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 78%;
+  height: 26px;
+  transform: translate(-50%, 45%);
+  background: radial-gradient(closest-side, rgba(15, 23, 42, 0.32), rgba(15, 23, 42, 0) 100%);
+  pointer-events: none;
+}
+
+/* نقطه‌های راهنما روی مدلِ جلو، تا کلیک‌پذیر بودنش پیدا باشد */
+.lb-hint {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.7);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.lb-item.is-front .lb-hint { opacity: 1; animation: lb-pulse 2.2s ease-out infinite; }
+@keyframes lb-pulse {
+  0% { box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.7), 0 0 0 0 rgba(255, 255, 255, 0.9); }
+  70%, 100% { box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.7), 0 0 0 12px rgba(255, 255, 255, 0); }
+}
+
+/* ── تولتیپ‌ها: نقطه → خط → کارت، و بستن برعکس ───────────────
+   قانونِ ترنزیشن‌ها: تأخیرهای «بسته» در قانونِ پایه‌اند و تأخیرهای «باز» زیرِ
+   [data-open="true"]، چون هر تغییر با ترنزیشنِ حالتِ مقصد اجرا می‌شود.
+   مجموعِ بستن (≈ ۶۰۰ms) باید زیرِ CLOSE_MS در Lookbook.jsx بماند. */
+.lb-tips {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+}
+
+/* یک خطِ شیشه‌ای: هسته‌ی سفید روی لبه‌ای تیره و نیمه‌شفاف */
+.lb-lines {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.18));
+}
+.lb-lines line {
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.22s cubic-bezier(0.4, 0, 0.2, 1) calc(0.22s + var(--i) * 0.03s);
+}
+.lb-line-base { stroke: rgba(15, 23, 42, 0.22); stroke-width: 3.5; }
+.lb-line-glass { stroke: rgba(255, 255, 255, 0.95); stroke-width: 1.5; }
+.lb-tips[data-open="true"] .lb-lines line {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.3s cubic-bezier(0.4, 0, 0.2, 1) calc(0.12s + var(--i) * 0.06s);
+}
+
+.lb-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.28), 0 2px 6px rgba(15, 23, 42, 0.25);
+  transform: scale(0);
+  transition: transform 0.16s ease-in calc(0.42s + var(--i) * 0.03s);
+}
+.lb-tips[data-open="true"] .lb-dot {
+  transform: scale(1);
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 0.06s);
+}
+
+/* کارت: نوارِ شیشه‌ایِ مات با گوشه‌های پَخ؛ از سرِ خط باز می‌شود.
+   هر دو حالتِ clip-path هشت نقطه دارند تا polygon قابلِ ترنزیشن باشد. */
+.lb-card,
+.lb-card-shadow {
+  --c: 10px;
+  position: absolute;
+  box-sizing: border-box;
+  opacity: 0;
+  transition:
+    clip-path 0.24s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i) * 0.03s),
+    opacity 0.18s ease calc(0.06s + var(--i) * 0.03s);
+}
+.lb-card {
+  pointer-events: auto;
+  color: #111827;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.36));
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+.lb-card[data-side="l"] { clip-path: polygon(0 50%, 0 50%, 0 50%, 0 50%, 0 50%, 0 50%, 0 50%, 0 50%); }
+.lb-card[data-side="r"] { clip-path: polygon(100% 50%, 100% 50%, 100% 50%, 100% 50%, 100% 50%, 100% 50%, 100% 50%, 100% 50%); }
+.lb-tips[data-open="true"] .lb-card {
+  opacity: 1;
+  clip-path: polygon(
+    var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)
+  );
+  transition:
+    clip-path 0.38s cubic-bezier(0.22, 1, 0.36, 1) calc(0.38s + var(--i) * 0.06s),
+    opacity 0.1s ease calc(0.38s + var(--i) * 0.06s);
+}
+.lb-card-shadow {
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.28);
+  filter: blur(12px);
+  transform: translateY(8px) scale(0.94);
+}
+.lb-tips[data-open="true"] .lb-card-shadow {
+  opacity: 1;
+  transition: opacity 0.3s ease calc(0.5s + var(--i) * 0.06s);
+}
+/* دو خطِ موربِ تیره در گوشه‌ی بالا-چپ، موازیِ پَخِ همان گوشه */
+.lb-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  background: linear-gradient(135deg,
+    transparent 0 12px, rgba(17, 24, 39, 0.78) 12px 15px,
+    transparent 15px 19px, rgba(17, 24, 39, 0.78) 19px 22px, transparent 22px);
+  pointer-events: none;
+}
+
+.lb-card-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  height: 100%;
+  padding-block: 6px;
+  padding-inline: calc(var(--panel) + 12px) 20px; /* راست: پنلِ تیره · چپ: خط‌های گوشه */
+  --panel: 80px;
+}
+.lb-card-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 17px;
+  transition: color 0.2s;
+}
+.lb-card-name:hover { color: var(--color-primary); }
+.lb-card-price {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  height: 22px;
+  margin: 0;
+  padding: 0 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85), 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+.lb-card-cur { font-size: 10px; font-weight: 500; color: #4b5563; }
+.lb-card-old { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; font-weight: 500; color: #9ca3af; }
+.lb-card-tag { flex: none; font-size: 12px; color: #4b5563; }
+.lb-card-sep { flex: none; align-self: stretch; width: 1px; margin-block: 5px; background: currentColor; opacity: 0.25; }
+
+/* پنلِ شیشه‌ایِ تیره با لبه‌ی مورب */
+.lb-card-actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding-left: 12px;
+  color: #fff;
+  background: linear-gradient(160deg, rgba(31, 36, 46, 0.86), rgba(10, 12, 18, 0.9));
+  clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%);
+}
+.lb-card-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 16px;
+  color: inherit;
+  transition: color 0.2s, transform 0.15s;
+}
+.lb-card-btn:hover { color: var(--color-primary); }
+.lb-card-btn:active { transform: scale(0.9); }
+.lb-card-wish.is-on { color: #ff6b8a; }
+.lb-card-wish:disabled { opacity: 0.5; cursor: wait; }
+
+/* ── کنترل‌ها ─────────────────────────────────────────── */
+.lb-controls { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 4px; }
+.lb-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-size: 20px;
+  color: #111;
+  background: #fff;
+  border: 1px solid #eceef2;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+.lb-arrow:hover { background: #111; color: #fff; }
+.lb-arrow:active { transform: scale(0.95); }
+.lb-dots { display: flex; align-items: center; gap: 8px; }
+.lb-dots button {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: #d5d8de;
+  transition: width 0.35s ease, background 0.35s ease;
+}
+.lb-dots button.is-active { width: 30px; background: #111; }
+
+/* ── موبایل: سه‌تایی روی استندِ کم‌ارتفاع ───────────────────── */
+@media (max-width: 767px) {
+  .lb-section { padding: 8px 0 28px; }
+  .lb-stage { --feet: 74px; --model-h: 300px; height: 460px; }
+  .lb-podium { width: 112%; height: 84px; bottom: 32px; }
+  .lb-podium-rim { inset: 10px 0 -10px; box-shadow: 0 26px 40px -18px rgba(15, 23, 42, 0.25); }
+  .lb-floor-shadow { height: 16px; }
+  .lb-card, .lb-card-shadow { --c: 8px; }
+  .lb-card::before { width: 24px; height: 24px; background-size: 30px 30px; background-position: -3px -3px; }
+  .lb-card-info { --panel: 62px; gap: 4px; padding-inline: calc(var(--panel) + 9px) 15px; }
+  .lb-card-name { font-size: 11px; line-height: 15px; }
+  .lb-card-price { height: 19px; gap: 4px; padding: 0 8px; font-size: 10.5px; }
+  .lb-card-cur { font-size: 9px; }
+  .lb-card-old { font-size: 9px; }
+  .lb-card-tag { font-size: 10px; }
+  .lb-card-sep { margin-block: 4px; }
+  .lb-card-actions { width: 62px; padding-left: 10px; gap: 1px; clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%); }
+  .lb-card-btn { width: 24px; height: 24px; font-size: 14px; }
+  .lb-controls { gap: 14px; }
+  .lb-arrow { width: 44px; height: 44px; font-size: 17px; }
+  .lb-dots button { width: 6px; height: 6px; }
+  .lb-dots button.is-active { width: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-tips *, .lb-tips line { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+  .lb-item.is-front .lb-hint { animation: none; }
+}

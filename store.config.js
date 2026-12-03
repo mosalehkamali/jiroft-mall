@@ -67,11 +67,11 @@ const storeConfig = {
 
   /* ── Storefront layout ────────────────────────────────────────────────── */
   // Order = render order. Sections owned by a disabled feature are skipped.
-  // Available: hero, banners, departments, compareAndFinder, bestSellers,
+  // Available: hero, lookbook, banners, departments, compareAndFinder, bestSellers,
   // offers, featuredLimitedEdition, brands, articles, athletes
   home: {
     title: "فروشگاه آنلاین پوشاک",
-    sections: ["hero", "highlights", "banners", "bestSellers", "offers", "brands", "articles"],
+    sections: ["hero", "lookbook", "highlights", "banners", "bestSellers", "offers", "brands", "articles"],
   },
 
   // Product page extras. icon: shield | return | card | truck | store |

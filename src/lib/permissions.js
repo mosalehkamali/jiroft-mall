@@ -418,7 +418,7 @@ const SECTION_DEFINITIONS = [
         title: "اسلایدرهای محصول",
         description: "چیدمان «پرفروش‌ها» و «شگفت‌انگیزها»",
         path: "/p-admin/admin-home/product-sliders",
-        api: ["/api/admin/home-sliders"],
+        api: ["/api/admin/home-sliders", "/api/admin/home-lookbook"],
         permissions: [
           { key: "view", title: "مشاهده اسلایدرهای محصول" },
           { key: "edit", title: "ویرایش اسلایدرهای محصول" },
@@ -1087,6 +1087,7 @@ export const ADMIN_ROUTE_PERMISSIONS = {
   "/p-admin/admin-home/banners": ["homeBanners.view"],
   "/p-admin/admin-home/featured-articles": ["homeFeaturedArticles.view"],
   "/p-admin/admin-home/product-sliders": ["homeProductSliders.view"],
+  "/p-admin/admin-home/lookbook": ["homeProductSliders.view"],
   "/p-admin/admin-home/gallery": ["homeHighlights.view"],
   "/p-admin/admin-home/highlights": ["homeHighlights.view"],
   "/p-admin/admin-home/roland-garros": ["homeRolandGarros.view"],

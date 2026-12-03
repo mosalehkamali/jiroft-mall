@@ -61,6 +61,12 @@ const HOME_SECTIONS = [
     desc: "چیدمان محصولات «پرفروش‌ها» و «شگفت‌انگیزها».",
   },
   {
+    href: "/p-admin/admin-home/lookbook",
+    icon: FiUsers,
+    title: "استند استایل‌ها",
+    desc: "استایل‌های استندِ چرخان و تولتیپِ محصولاتِ تنِ هر مدل.",
+  },
+  {
     href: "/p-admin/admin-home/roland-garros",
     icon: FiAward,
     title: "بنر کالکشن ویژه",

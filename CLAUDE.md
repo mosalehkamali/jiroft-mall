@@ -653,6 +653,34 @@ npm run test:mini-articles
 npm run test:cdn-purge
 ```
 
+### Home lookbook stand (`home.sections` → `lookbook`)
+
+A rotating stand of outfit photos under the hero, with product hotspots. Data is one `SiteSetting`
+(`home_lookbook`: `[{ image, hotspots: [{ x, y, dir, product }] }]`, x/y in % of the image), edited at
+`/p-admin/admin-home/lookbook` (`homeProductSliders.view/edit`) through `/api/admin/home-lookbook`.
+`sanitizeLookbook` / `lookbookLayout` (`src/lib/homeLookbook.js`) are pure; `getHomeLookbook` resolves
+hotspot products through `buildSliderList`, so cards get public fields and listing prices.
+
+- **One rotation value, two layouts.** `Lookbook.jsx` animates `rotation` with rAF and writes styles to the
+  DOM directly; desktop puts looks on an ellipse (x multiplied by scale = perspective), phones (<768px) show
+  three in a row. Images must be transparent PNG/WebP — the model stands on the podium.
+- **Tooltips only on the front look**, opened by clicking it. Open = dot → one glass line → card growing
+  out of the middle of the side the line ends at; close is the reverse. Pure CSS on `data-open`: closed-state
+  delays live in the base rules, open-state delays under `[data-open="true"]`, and the close total stays under
+  `CLOSE_MS`. Slide change, outside click, Esc and resize close them; autoplay is paused while they are open.
+- A card that would leave the stage is clamped inside and the line re-aimed at its new side.
+- Cards are a slim frosted-glass bar: chamfered `clip-path` octagon (both open and closed states have 8
+  points, or the polygon won't animate), two dark stripes in the top-left corner, name (2-line clamp) over a
+  price pill (final · currency · struck old price, or a tag icon), and a dark-glass panel with cart (quick
+  view) and wishlist. The shadow is a sibling `.lb-card-shadow`: the clip-path cuts a box-shadow, and a filter
+  on an ancestor would break the card's `backdrop-filter`. Card sizes live in `SIZE` in `LookbookHotspots.jsx`
+  — widths are what an 8-digit price plus its old price needs; measure before shrinking.
+- `.lb-stage` is `isolation: isolate` — without it the cards' z-index rose above the quick-view backdrop.
+- The store's `theme.radius = 0` squares every corner with `!important`; only the podium, dots and the price
+  pill are exempted (three-class selectors in `lookbook.css`), cards and buttons stay square.
+
+`npm test -- homeLookbook`.
+
 ### Audience pages (`/audience/men|women|kids`)
 
 One page per filterable audience (`AUDIENCE_PAGES` in `utils/targetAudience.js`; «یونی سکس» has none — its

@@ -12,6 +12,8 @@ import ComparisonBanner from "@/components/features/comparisonBanner/ComparisonB
 import MatchBanner from "@/components/features/matchBanner/MatchBanner";
 import ShowcaseAthletes from "@/components/features/ShowcaseAthletes/ShowcaseAthletes";
 import FeaturedArticles from "@/components/features/articles/FeaturedArticles";
+import Lookbook from "@/components/features/lookbook/Lookbook";
+import { getHomeLookbook } from "base/services/homeLookbook.service";
 
 import storeConfig from "base/store.config";
 import { isFeatureEnabled } from "@/lib/features";
@@ -51,6 +53,7 @@ export const metadata = {
 const SECTIONS = {
   highlights: { load: getHighlights, render: (settings) => <HomeHighlights settings={settings} /> },
   hero: { load: () => SlideModel.find({ isActive: true }).sort({ priority: 1 }).lean(), render: (d) => <Hero slides={d} /> },
+  lookbook: { load: () => getHomeLookbook(), render: (d, rate) => <Lookbook slides={d} rate={rate} /> },
   banners: { render: () => <BannerSection /> },
   departments: {
     feature: "departments",
