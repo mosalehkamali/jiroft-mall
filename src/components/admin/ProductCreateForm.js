@@ -29,47 +29,16 @@ import useProductRules from '@/hooks/useProductRules';
 import { validateProductData } from '@/lib/productRules';
 import { PRICING_MODE, CURRENCY_LABEL } from '@/lib/currency';
 import { RuleLabel, CustomFieldsEditor, SaleFields } from '@/components/admin/ProductRuleFields';
+import ProductCopyPicker from '@/components/admin/ProductCopyPicker';
+import Swal from 'sweetalert2';
+import {
+  buildProductCopy,
+  generateCombinations,
+  normalizeInitialAttributes,
+} from '@/lib/productFormCopy.mjs';
 
 // برچسبِ واحدِ قیمت: در حالت exchange قیمت به ارزِ مبنا وارد می‌شود
 const PRICE_UNIT = PRICING_MODE === 'exchange' ? 'ارز مبنا' : CURRENCY_LABEL;
-
-// ---------------------------
-// Helpers
-// ---------------------------
-function normalizeInitialAttributes(attributes = {}, categoryAttributes = []) {
-  const result = {};
-  for (const attr of categoryAttributes) {
-    const value = attributes[attr.name];
-    if (attr.type === 'select') {
-      result[attr.name] = Array.isArray(value) ? value.join(', ') : '';
-    } else {
-      result[attr.name] = value ?? '';
-    }
-  }
-  return result;
-}
-
-/** Cartesian product of variantOptions — mirrors the backend logic exactly */
-function generateCombinations(options) {
-  const keys = Object.keys(options).filter(
-    k => Array.isArray(options[k]) && options[k].length > 0
-  );
-  if (keys.length === 0) return [];
-
-  const result = [];
-  function helper(index, currentCombo) {
-    if (index === keys.length) {
-      result.push({ ...currentCombo });
-      return;
-    }
-    const key = keys[index];
-    for (const val of options[key]) {
-      helper(index + 1, { ...currentCombo, [key]: val });
-    }
-  }
-  helper(0, {});
-  return result;
-}
 
 // کلید ترکیب از util مشترک ساخته می‌شود (makeComboKey) — هم‌خوان با سرور.
 
@@ -201,17 +170,79 @@ export default function ProductCreateForm({ initialData = {}, categoryId = '' })
   const show = (key) => rules.fields[key]?.admin;
   const ruleOf = (key) => rules.fields[key];
 
-  /** When category changes, re-normalize attributes from initialData */
+  // مقدارِ خامِ ویژگی‌ها (پیش‌نویسِ AI یا محصولِ بارگذاری‌شده) — با رسیدنِ تعریفِ
+  // دسته نرمال می‌شود. state است، نه initialData، تا بارگذاری از محصولِ دیگر
+  // با مقدارهای پیش‌نویسِ قبلی بازنویسی نشود.
+  const [rawAttributes, setRawAttributes] = useState(initialData.attributes || null);
+
+  /** When category changes, re-normalize the raw attributes */
   useEffect(() => {
-    if (!selectedCategory || !initialData.attributes) return;
+    if (!selectedCategory || !rawAttributes) return;
     setFormData(prev => ({
       ...prev,
       attributes: normalizeInitialAttributes(
-        initialData.attributes,
+        rawAttributes,
         selectedCategory.attributes
       ),
     }));
-  }, [selectedCategory]);
+  }, [selectedCategory, rawAttributes]);
+
+  // ---------------------------
+  // بارگذاری از محصول دیگر
+  // ---------------------------
+  const [copyLoadingId, setCopyLoadingId] = useState(null);
+  const [copiedFrom, setCopiedFrom] = useState(null);
+
+  async function loadFromProduct(summary) {
+    const hasContent =
+      copiedFrom ||
+      formData.brand || formData.sport || formData.basePrice !== '' ||
+      formData.shortDescription || formData.longDescription ||
+      Object.keys(variantOptions).length > 0;
+    if (hasContent) {
+      const { isConfirmed } = await Swal.fire({
+        icon: 'question',
+        title: 'بارگذاری از محصول دیگر',
+        text: `فیلدهای فرم با اطلاعاتِ «${summary.name}» جایگزین می‌شوند. نام و تصاویری که آپلود کرده‌اید حفظ می‌شوند.`,
+        showCancelButton: true,
+        confirmButtonText: 'بارگذاری',
+        cancelButtonText: 'انصراف',
+        reverseButtons: true,
+      });
+      if (!isConfirmed) return false;
+    }
+
+    setCopyLoadingId(summary._id);
+    try {
+      const res = await fetch(`/api/product/${summary._id}`, { credentials: 'include' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.product) throw new Error(getApiErrorMessage(data, 'خطا در دریافت محصول'));
+
+      const copy = buildProductCopy(data.product, {
+        mainImage: formData.mainImage,
+        gallery: formData.gallery,
+        variantMeta,
+      });
+
+      setFormData(prev => ({ ...prev, ...copy.formData, name: prev.name }));
+      setRawAttributes(copy.rawAttributes);
+      setVariantOptions(copy.variantOptions);
+      setVariantDetails(copy.variantDetails);
+      setDeselectedCombos(new Set(copy.deselectedCombos));
+      setVariantMeta(copy.variantMeta);
+      setVariantInputBuffer({});
+      setExpandedPrices(new Set());
+      setFieldErrors({});
+      setCopiedFrom({ _id: data.product._id, name: data.product.name });
+      showToast.success('اطلاعات محصول بارگذاری شد؛ نام و تصاویر را وارد کنید');
+      return true;
+    } catch (err) {
+      showError('خطا', err.message || 'خطا در دریافت محصول');
+      return false;
+    } finally {
+      setCopyLoadingId(null);
+    }
+  }
 
   // ---------------------------
   // Variant combinations (memoized)
@@ -561,6 +592,12 @@ export default function ProductCreateForm({ initialData = {}, categoryId = '' })
       onSubmit={handleSubmit}
       className="space-y-6 bg-white p-8 rounded-lg shadow"
     >
+      <ProductCopyPicker
+        onPick={loadFromProduct}
+        loadingId={copyLoadingId}
+        loadedFrom={copiedFrom}
+      />
+
       {/* ── Name ── */}
       <div className="grid md:grid-cols-2 gap-6">
         <Input
