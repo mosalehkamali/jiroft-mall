@@ -23,6 +23,7 @@ const storeConfig = {
     logoLight: "/brand/logo-light.svg", // white — dark backgrounds (navbar, footer)
     favicon: "/brand/favicon.svg",
     ogImage: "/brand/og.svg",
+    enamad: { id: "9167163", code: "bnXYbCNxeKsCRj025HvH9IjFfB8XAFP2" },
     // Fallback for any <img> that fails to load (see the (Site) layout).
     imageFallback: "/brand/placeholder.svg",
     lang: "fa", // <html lang> and the homepage hreflang

@@ -7,6 +7,10 @@ import Image from "next/image";
 import Link from "next/link";
 
 const { brand } = storeConfig;
+const enamadQuery = brand.enamad && new URLSearchParams({
+  id: brand.enamad.id,
+  Code: brand.enamad.code,
+}).toString();
 
 const SOCIAL_ICONS = {
   instagram: FiInstagram,
@@ -62,6 +66,16 @@ export default function Footer({ footer = defaultSiteFooter() }) {
                 </div>
               ))}
             </div>
+
+            {enamadQuery ? (
+              <div className="mt-8 w-fit rounded-lg bg-white p-2">
+                <a referrerPolicy="origin" target="_blank" href={`https://trustseal.enamad.ir/?${enamadQuery}`}>
+                  {/* The issuer requires its original image URL and the referring origin. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img referrerPolicy="origin" src={`https://trustseal.enamad.ir/logo.aspx?${enamadQuery}`} alt="" style={{ cursor: "pointer" }} code={brand.enamad.code} />
+                </a>
+              </div>
+            ) : null}
 
             {socials.length ? (
               <div className="flex gap-5 mt-8">
