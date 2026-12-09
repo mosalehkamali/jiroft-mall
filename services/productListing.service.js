@@ -56,7 +56,11 @@ export function sanitizeListingFilter(input = {}) {
     }
     filter.targetAudience = match;
   }
-  filter.targetAudience = buildStorefrontAudienceMatch(input.targetAudience);
+  // includeKids: فقط /products («همه محصولات») بچگانه را هم نشان می‌دهد؛
+  // پیش‌فرضِ بقیه‌ی لیست‌ها (دسته، ورزشکار، …) همچنان بدونِ بچگانه است.
+  if (input.targetAudience || !input.includeKids) {
+    filter.targetAudience = buildStorefrontAudienceMatch(input.targetAudience);
+  }
   return filter;
 }
 

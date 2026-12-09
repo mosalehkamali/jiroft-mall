@@ -34,11 +34,14 @@ export const HOME_SLIDER_KEYS = {
   offers: "home_slider_amazing_offers",
 };
 
+/** فیلترِ لیستِ /products: همه‌ی مخاطب‌ها، بچگانه هم (فقط همین صفحه). */
+export const ALL_PRODUCTS_FILTER = Object.freeze({ includeKids: 1 });
+
 export const getProducts = unstable_cache(
   async () => {
-    return getProductListingPage();
+    return getProductListingPage({ filter: ALL_PRODUCTS_FILTER });
   },
-  ["all-products-kids-separated-v3"],
+  ["all-products-with-kids-v4"],
   { revalidate: 10800, tags: ["products"] }
 );
 

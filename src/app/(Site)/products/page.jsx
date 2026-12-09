@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import ProductListClient from "@/components/templates/products/ProductListClient";
 import SportHero from "@/components/templates/sports/SportHero";
 import ActiveFiltersLine from "@/components/templates/products/ActiveFiltersLine";
-import { getProducts, getFilterableAttributes } from "base/services/product.service";
+import { getProducts, getFilterableAttributes, ALL_PRODUCTS_FILTER } from "base/services/product.service";
 import { getFirstSport } from "@/lib/sportService";
 import { getCachedRate } from "@/lib/Exchangerate";
 
@@ -27,7 +27,7 @@ export default async function ProductsPage({ searchParams }) {
   const page = listingPage((await searchParams)?.page);
 
   const [listing, rate, filterableAttributes, firstSport] = await Promise.all([
-    page === 1 ? getProducts() : getProductListingPage({ offset: (page - 1) * 20 }),
+    page === 1 ? getProducts() : getProductListingPage({ filter: ALL_PRODUCTS_FILTER, offset: (page - 1) * 20 }),
     getCachedRate(),
     getFilterableAttributes(),
     getFirstSport(),
@@ -57,6 +57,7 @@ export default async function ProductsPage({ searchParams }) {
           totalResults={listing.totalResults}
           rate={rate}
           filterableAttributes={filterableAttributes}
+          listingFilter={ALL_PRODUCTS_FILTER}
         />
       </div>
     </>

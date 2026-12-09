@@ -109,6 +109,14 @@ test("kids are explicit, while men/women still include unisex and legacy all", a
   await assert.rejects(get("invalid"), TypeError);
 });
 
+test("includeKids (/products only) adds kids to the default view; an explicit audience still wins", async () => {
+  const all = await getProductListingPage({ filter: { sport, category: parent, includeKids: "1" }, limit: 60 });
+  assert.equal(all.totalResults, 33);
+  assert.ok(names(all).includes("kids-only"));
+  const men = await getProductListingPage({ filter: { sport, category: parent, targetAudience: "مردانه", includeKids: "1" }, limit: 60 });
+  assert.equal(men.totalResults, 28);
+});
+
 test("structural parents with no direct products resolve with brand and return descendants", async () => {
   const ctx = await resolvePageContext(["tennis", "bags", "wilson"], { includeBrandStats: false });
   assert.equal(ctx.notFound, false);
