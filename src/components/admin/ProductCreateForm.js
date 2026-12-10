@@ -19,6 +19,7 @@ import { makeComboKey } from '@/lib/variantKey';
 import { validateProductVariants } from '@/lib/productVariantValidation';
 import { renameVariantValue } from '@/lib/variantValueOps';
 import { invalidateAdminCache } from '@/lib/adminCache';
+import { returnToFromLocation } from '@/lib/adminReturnTo';
 import {
   TARGET_AUDIENCE_SELECT_OPTIONS,
   filterAttributesByAudience,
@@ -572,11 +573,12 @@ export default function ProductCreateForm({ initialData = {}, categoryId = '' })
       invalidateAdminCache('/api/product');
 
       showToast.success('محصول ساخته شد');
-      router.push(
+      // برگشت به صفحه‌ای که «افزودن محصول» از آن باز شد (?from=)؛ بدونِ آن، صفحه‌ی دسته
+      router.push(returnToFromLocation(
         selectedCategory
           ? `/p-admin/admin-categories/category-products/${selectedCategory._id}`
           : '/p-admin/admin-products'
-      );
+      ));
     } catch (err) {
       showError('خطا', err.message || 'خطا در ایجاد محصول');
     } finally {

@@ -1,6 +1,23 @@
 import mongoose from "mongoose";
 import { createSlug } from "base/utils/slugify";
 import { TARGET_AUDIENCE_VALUES } from "base/utils/targetAudience";
+import { ArticleBlockSchema } from "base/models/articleSchemas";
+
+const ProductTopItemSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true, trim: true, maxlength: 40 },
+    display: { type: String, enum: ["card", "button", "text"], required: true },
+    title: { type: String, required: true, trim: true, maxlength: 200 },
+    text: { type: String, trim: true, maxlength: 400 },
+    image: { type: String, trim: true, maxlength: 2000 },
+    action: { type: String, enum: ["none", "link", "modal"], default: "none" },
+    url: { type: String, trim: true, maxlength: 2000 },
+    newTab: { type: Boolean },
+    modalTitle: { type: String, trim: true, maxlength: 120 },
+    blocks: { type: [ArticleBlockSchema], default: [] },
+  },
+  { _id: false, minimize: false },
+);
 
 /*
  * Only what every store needs is required here: a name (and the sku/slug
@@ -159,6 +176,12 @@ const ProductSchema = new mongoose.Schema(
     },
 
     variants: [{ type: mongoose.Schema.Types.ObjectId, ref: "Variant" }],
+
+    // «آیتم‌های بالای صفحه» (تنظیماتِ محصول) — زیرِ نام، جای توضیحِ کوتاه. فقط
+    // صفحه‌ی تنظیمات و صفحه‌ی محصول می‌خوانندش (select:false)، پس فهرست‌ها، کارت‌ها،
+    // فرمِ ویرایش و «کپی از محصولِ دیگر» هرگز حملش نمی‌کنند و نمی‌توانند پاکش کنند.
+    // قواعد: src/lib/productTopItems.js
+    topItems: { type: [ProductTopItemSchema], default: undefined, select: false },
   },
   { timestamps: true },
 );

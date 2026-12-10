@@ -196,7 +196,6 @@ export default function SerieProductsClient({ serieId, brandId }) {
                     <ProductCard
                       product={product}
                       onDelete={handleDeleteProduct}
-                      onEdit={() => router.push(`/p-admin/admin-products/edit/${product._id}`)}
                       onViewVariants={() =>
                         router.push(`/p-admin/admin-products/${product._id}/variants`)
                       }

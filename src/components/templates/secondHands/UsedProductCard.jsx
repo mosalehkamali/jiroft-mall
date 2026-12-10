@@ -7,6 +7,7 @@ import Link from "next/link";
 import { FaEye, FaRegHeart, FaHeart, FaArrowLeft } from "react-icons/fa";
 import { FiStar } from "react-icons/fi";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
+import ProductName from "@/components/common/ProductName";
 
 export default function UsedProductCard({
   product,
@@ -17,19 +18,6 @@ export default function UsedProductCard({
   const { name, price, overallScore, images, baseProduct, tested } = product;
   const mainImage = images?.[0] || baseProduct?.mainImage;
   const [activeImage] = useState(mainImage);
-
-  const splitName = (text = "") => {
-    const match = text.match(/[a-zA-Z(].*/);
-    if (match) {
-      return {
-        farsi: text.substring(0, match.index).trim(),
-        english: match[0].trim(),
-      };
-    }
-    return { farsi: text, english: "" };
-  };
-
-  const { farsi, english } = splitName(name);
 
   return (
     <div className="group relative bg-white border border-gray-200 rounded-[6px] transition-all duration-500 hover:shadow-[0_20px_40px_rgba(0,0,0,0.1)] hover:-translate-y-1 overflow-hidden h-full flex flex-col">
@@ -84,19 +72,9 @@ export default function UsedProductCard({
       {/* محتوا و متون کالا */}
       <div className="p-4 pt-0 flex flex-col items-center text-center relative z-10 pointer-events-none flex-1">
         <div className="mb-4 min-h-[60px] flex flex-col justify-start">
-          {farsi && (
-            <h3 className="text-[14px] font-bold text-gray-800 leading-6 mb-1 line-clamp-2">
-              {farsi}
-            </h3>
-          )}
-          {english && (
-            <p
-              dir="ltr"
-              className="text-[12px] text-gray-800 font-medium leading-4 break-words"
-            >
-              {english}
-            </p>
-          )}
+          <h3 className="text-[14px] font-bold text-gray-800 leading-6 line-clamp-2">
+            <ProductName name={name} />
+          </h3>
         </div>
 
         {/* قیمت به همراه اعداد فارسی */}

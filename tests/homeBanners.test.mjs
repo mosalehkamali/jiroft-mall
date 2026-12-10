@@ -66,6 +66,8 @@ test("preview: full width beside the sidebar, inside the live page's own contain
   // each frame is the live page's container — if a live page changes, this fails
   has(await read("../src/components/features/brands/BrandBrochure.jsx"), PREVIEW_FRAMES.brochure.column);
   has(await read("../src/components/features/brands/BrandMiniArticleSection.jsx"), PREVIEW_FRAMES.miniArticle.column);
+  // the product top-item modal renders its blocks inside the same column its preview uses
+  has(await read("../src/components/templates/product/TopItemModal.jsx"), "PREVIEW_FRAMES.productModal.column");
   const article = await read("../src/components/features/articles/PublicArticlePage.jsx");
   has(article, "lg:grid-cols-[240px_minmax(0,820px)]");
   has(article, "rounded-[var(--radius)] bg-white px-5 py-3 md:px-10");
@@ -75,7 +77,8 @@ test("preview: full width beside the sidebar, inside the live page's own contain
   // no card, no narrow inner container left around the canvas
   for (const [file, frame] of [["admin/articles/ArticlePreview", "article"], ["admin/brochure/BrochurePreview", "brochure"], ["admin/articles/MiniArticlePreview", "miniArticle"]]) {
     const src = await read(`../src/components/${file}.jsx`);
-    has(src, `frame={PREVIEW_FRAMES.${frame}}`);
+    // MiniArticlePreview takes the frame as a prop (the product modal preview passes its own); mini articles get the default
+    has(src, file.endsWith("MiniArticlePreview") ? `frame = PREVIEW_FRAMES.${frame}` : `frame={PREVIEW_FRAMES.${frame}}`);
     // the old wrappers: a card with padding, and a narrow inner container around the canvas
     for (const old of ["max-w-[1100px]", "a-card p-6 sm:p-12", '<div className="mx-auto max-w-[1440px]">', '<div className="mx-auto max-w-5xl">\n      <div className="a-card sticky']) {
       assert.ok(!src.replace(/\r\n/g, "\n").includes(old), `${file} still narrows the preview: ${old}`);

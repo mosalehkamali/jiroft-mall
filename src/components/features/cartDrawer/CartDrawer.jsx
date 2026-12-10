@@ -29,12 +29,7 @@ import {
 import FlowSelectionsList from '@/components/modules/orderFlow/FlowSelectionsList';
 import { useUser } from '@/components/features/auth/UserContext';
 import VariantSummary from '@/components/order/VariantSummary';
-
-const splitName = (text) => {
-    const match = text.match(/[a-zA-Z\(].*/);
-    if (match) return { farsi: text.substring(0, match.index).trim(), english: match[0].trim() };
-    return { farsi: text, english: "" };
-};
+import ProductName from '@/components/common/ProductName';
 
 export default function CartDrawer({ isOpen, onClose }) {
     const { user } = useUser();
@@ -252,21 +247,13 @@ export default function CartDrawer({ isOpen, onClose }) {
                                         <div className="flex-1 flex flex-col justify-between min-w-0">
                                             {/* نام محصول */}
                                             <div>
-                                            {(() => {
-                                                    const { farsi, english } = splitName(item.product?.name || '');
-                                                    return (
-                                                        <Link
-                                                            href={item.product.href}
-                                                            onClick={onClose}
-                                                            className="block font-bold text-gray-800 mb-1 hover:text-[var(--color-primary)]"
-                                                        >
-                                                            <span className="block whitespace-normal [overflow-wrap:anywhere]">{farsi}</span>
-                                                            {english && (
-                                                                <span className="block whitespace-normal [overflow-wrap:anywhere]">{english}</span>
-                                                            )}
-                                                        </Link>
-                                                    );
-                                                })()}
+                                                <Link
+                                                    href={item.product.href}
+                                                    onClick={onClose}
+                                                    className="block font-bold text-gray-800 mb-1 whitespace-normal [overflow-wrap:anywhere] hover:text-[var(--color-primary)]"
+                                                >
+                                                    <ProductName name={item.product?.name} />
+                                                </Link>
 
                                                 {/* ویژگی‌های واریانت */}
                                                 {item.variant && Object.keys(item.variant.attributes || {}).length > 0 && (

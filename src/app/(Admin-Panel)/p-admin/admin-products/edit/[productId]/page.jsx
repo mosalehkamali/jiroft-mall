@@ -27,6 +27,7 @@ import { makeComboKey } from '@/lib/variantKey';
 import { validateProductVariants } from '@/lib/productVariantValidation';
 import { renameVariantValue } from '@/lib/variantValueOps';
 import { invalidateAdminCache } from '@/lib/adminCache';
+import { returnToFromLocation } from '@/lib/adminReturnTo';
 import {
   TARGET_AUDIENCE_SELECT_OPTIONS,
   filterAttributesByAudience,
@@ -798,9 +799,11 @@ export default function ProductEditPage() {
       invalidateAdminCache('/api/product');
 
       showToast.success('تغییرات با موفقیت ذخیره شد');
-      router.push(
-        `/p-admin/admin-categories/category-products/${selectedCategory?._id || formData.category}`
-      );
+      // برگشت به صفحه‌ای که ویرایش از آن باز شد (?from=)؛ بدونِ آن، صفحه‌ی دسته‌ی محصول
+      const categoryId = selectedCategory?._id || formData.category;
+      router.push(returnToFromLocation(
+        categoryId ? `/p-admin/admin-categories/category-products/${categoryId}` : '/p-admin/admin-products'
+      ));
       router.refresh();
     } catch (err) {
       showError('خطا', err.message || 'خطا در ویرایش محصول');
@@ -1525,6 +1528,13 @@ export default function ProductEditPage() {
         >
           {uploadsInFlight > 0 ? 'در حال بارگذاری تصویر…' : 'ذخیره تغییرات'}
         </Button>
+        <Link
+          href={`/p-admin/admin-products/${id}/settings`}
+          className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--admin-radius)] border border-[var(--admin-border)] bg-white px-5 py-2.5 text-sm font-bold text-[var(--admin-text)] transition-colors hover:bg-gray-50"
+        >
+          <FaCogs size={16} aria-hidden="true" />
+          تنظیمات محصول
+        </Link>
         {isFeatureEnabled('aiProductDraft') && <Link
           href={`/p-admin/admin-products/${id}/regenerate`}
           className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--admin-radius)] border border-purple-100 bg-purple-50 px-5 py-2.5 text-sm font-bold text-purple-600 transition-colors hover:border-purple-200 hover:bg-purple-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600"

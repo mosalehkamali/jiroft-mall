@@ -41,7 +41,7 @@ export default async function ProductPage({ params }) {
     notFound();
   }
 
-  const { product: fetchProduct, rate, pricing, reviewsPromise, personalized } = await getProductPageData(productSlug);
+  const { product: fetchProduct, rate, pricing, reviewsPromise, topItems, personalized } = await getProductPageData(productSlug);
   if (!fetchProduct || fetchProduct.error) notFound();
 
   // تبدیل قیمت پایه محصول
@@ -84,6 +84,7 @@ export default async function ProductPage({ params }) {
       <ProductTemplate
         product={product}
         reviewsPromise={reviewsPromise}
+        topItems={topItems}
         rate={rate}
       />
     </>

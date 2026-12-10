@@ -37,7 +37,7 @@ function formatTierValue(tier) {
 /* ─────────────────────────────────────────
    Component
 ───────────────────────────────────────── */
-const ProductInfo = ({ product, selectedVariant, onVariantChange, onSelectionChange }) => {
+const ProductInfo = ({ product, selectedVariant, onVariantChange, onSelectionChange, topSection = null }) => {
   const hasVariants =
     Array.isArray(product.variants) && product.variants.length > 0;
 
@@ -215,6 +215,7 @@ const ProductInfo = ({ product, selectedVariant, onVariantChange, onSelectionCha
       <ProductHeader
         name={product.name}
         shortDescription={product.shortDescription}
+        topSection={topSection}
         logo={
           product.brand?.logo ? (
             <Link

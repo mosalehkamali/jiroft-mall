@@ -19,7 +19,7 @@ function PageContentPlaceholder() {
  * همان چیزی باشد که سایت نشان می‌دهد. رندر همان PreviewCanvas است، یعنی همان
  * رندرکننده‌ی عمومی — نه یک نمایشِ موازی.
  */
-export default function MiniArticlePreview({ title, note, editHref, liveHref, blocks = [], entities = null, endpoint, sections = null, canEdit = true, emptyMessage = "هنوز بلوکی اضافه نشده است." }) {
+export default function MiniArticlePreview({ title, note, editHref, liveHref, blocks = [], entities = null, endpoint, sections = null, canEdit = true, emptyMessage = "هنوز بلوکی اضافه نشده است.", frame = PREVIEW_FRAMES.miniArticle }) {
   const parts = sections || [{ key: "blocks", blocks, entities, endpoint }];
   const filled = parts.filter((part) => (part.blocks || []).length > 0);
   return (
@@ -50,7 +50,7 @@ export default function MiniArticlePreview({ title, note, editHref, liveHref, bl
           {parts.map((part, index) => <div key={part.key || index}>
             {sections ? <p className="mb-2 text-[11px] font-bold text-gray-500">{part.label}</p> : null}
             {(part.blocks || []).length
-              ? <PreviewCanvas blocks={part.blocks} entities={part.entities} canEdit={canEdit} endpoint={part.endpoint} frame={PREVIEW_FRAMES.miniArticle} />
+              ? <PreviewCanvas blocks={part.blocks} entities={part.entities} canEdit={canEdit} endpoint={part.endpoint} frame={frame} />
               : <p className="rounded-[var(--admin-radius)] bg-gray-50 p-6 text-center text-xs text-gray-400">{emptyMessage}</p>}
             {sections && index === 0 ? <PageContentPlaceholder /> : null}
           </div>)}

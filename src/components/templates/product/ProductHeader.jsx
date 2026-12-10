@@ -1,23 +1,9 @@
 "use client";
 import { motion } from "framer-motion";
+import ProductName from "@/components/common/ProductName";
 
-const ProductHeader = ({ name, shortDescription, logo = null }) => {
-  // تابع هوشمند برای جدا کردن فارسی از انگلیسی و پرانتزها
-  const splitName = (text) => {
-    if (!text) return { farsi: "", english: "" };
-    
-    // پیدا کردن اولین جایی که متن انگلیسی یا پرانتز شروع می‌شود
-    const match = text.match(/[a-zA-Z\(].*/);
-    if (match) {
-      const firstPart = text.substring(0, match.index).trim();
-      const secondPart = match[0].trim();
-      return { farsi: firstPart, english: secondPart };
-    }
-    return { farsi: text, english: "" };
-  };
-
-  const { farsi, english } = splitName(name);
-
+// topSection: آیتم‌های بالای صفحه (تنظیمات محصول) — وقتی هست، جای توضیح کوتاه را می‌گیرد
+const ProductHeader = ({ name, shortDescription, logo = null, topSection = null }) => {
   return (
     <div className="mb-6 sm:mb-8 md:mb-10 relative rtl text-right" dir="rtl">
       {/* Product Name + Brand logo — یک ردیف */}
@@ -43,24 +29,16 @@ const ProductHeader = ({ name, shortDescription, logo = null }) => {
           tracking-tight
         "
       >
-        <span className="block">{farsi}</span>
-        {english && (
-          <span 
-            className="block mt-1 sm:mt-2 text-lg sm:text-3xl
-          md:text-4xl
-          lg:text-5xl  font-bold" 
-            dir="ltr"
-          >
-            {english}
-          </span>
-        )}
+        <ProductName name={name} />
       </motion.h1>
 
         {logo}
       </div>
 
+      {topSection}
+
       {/* Short Description Container — تمام‌عرضِ نام و لوگو */}
-      {shortDescription && (
+      {!topSection && shortDescription && (
         <motion.div
           // مانند عنوان — توضیح کوتاه نباید تا زمان هیدریشن نامرئی بماند
           initial={false}

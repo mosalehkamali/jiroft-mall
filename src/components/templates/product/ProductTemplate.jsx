@@ -6,6 +6,7 @@ import ProductShare from "./ProductShare";
 import ProductExploreNav from "./ProductExploreNav";
 import RelatedProducts from "./RelatedProducts";
 import ProductAssurance from "./ProductAssurance";
+import ProductTopItems from "./ProductTopItems";
 import { isFeatureEnabled } from "@/lib/features";
 import mobileTabStyles from "./MobileProductTabs.module.css";
 
@@ -17,7 +18,12 @@ const customFieldRows = (fields = []) =>
     value: f.type === "boolean" ? (f.value ? "بله" : "خیر") : f.value,
   }));
 
-const ProductTemplate = ({ product, reviewsPromise, rate }) => {
+const ProductTemplate = ({ product, reviewsPromise, rate, topItems = null }) => {
+  // آیتم‌های بالای صفحه (تنظیماتِ محصول) — زیرِ نام، جای توضیحِ کوتاه
+  const topSection = topItems?.items?.length
+    ? <ProductTopItems items={topItems.items} entities={topItems.entities} />
+    : null;
+
   const technicalStats = isFeatureEnabled("technicalStats")
     ? {
         productStats: product.technicalStats || [],
@@ -31,7 +37,7 @@ const ProductTemplate = ({ product, reviewsPromise, rate }) => {
       <div className="site-container pt-6 md:pt-8">
         <div>
           {/* Gallery + Info — coupled via client state */}
-          <ProductClientSection product={product} />
+          <ProductClientSection product={product} topSection={topSection} />
 
           {/* Tabs */}
           <div className="mt-10 sm:mt-12 md:mt-16">

@@ -19,13 +19,23 @@ import {
   FaInfoCircle,
   FaFilter,
   FaTimes,
+  FaMagic,
 } from "react-icons/fa";
 import { useSeries, ADMIN_REF_TTL } from "@/hooks/useAdminRefData";
 import { useAdminPermissions } from "@/components/admin/AdminPermissionProvider";
+import { isFeatureEnabled } from "@/lib/features";
+import { withReturnTo } from "@/lib/adminReturnTo";
+
+const AI_DRAFT_ON = isFeatureEnabled("aiProductDraft");
 
 export default function CategoryProductsClient({ categoryId }) {
   const router = useRouter();
   const { can } = useAdminPermissions();
+  // فرمِ ساختِ محصول با همین دسته؛ پس از ثبت به همین صفحه برمی‌گردد
+  const addProductHref = withReturnTo(
+    `/p-admin/admin-categories/category-products/${categoryId}/add-product`,
+    `/p-admin/admin-categories/category-products/${categoryId}`,
+  );
 
   // فیلترها
   const [brandFilter, setBrandFilter] = useState("all");
@@ -242,17 +252,22 @@ export default function CategoryProductsClient({ categoryId }) {
 
         <div className="flex flex-wrap gap-2">
           {can("products.create") && (
-          <button
-            onClick={() =>
-              router.push(
-                `/p-admin/admin-categories/category-products/${categoryId}/add-product`
-              )
-            }
+          <Link
+            href={addProductHref}
             className="flex items-center gap-2 px-4 py-2.5 rounded-[var(--radius)] text-sm font-bold text-white hover:shadow-lg hover:shadow-[var(--color-primary)]/25 hover:-translate-y-0.5 active:scale-95 transition-all"
             style={{ background: "var(--color-primary)" }}
           >
             <FaPlus size={12} /> افزودن محصول
-          </button>
+          </Link>
+          )}
+
+          {AI_DRAFT_ON && can("products.create") && can("ai.productDraft") && (
+          <Link
+            href={`${addProductHref}&mode=ai`}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-[var(--radius)] text-sm font-bold bg-white border-2 border-purple-100 text-purple-600 hover:bg-purple-50 transition-all"
+          >
+            <FaMagic size={12} /> ساخت با AI
+          </Link>
           )}
 
           {can("categories.edit") && (
@@ -359,17 +374,13 @@ export default function CategoryProductsClient({ categoryId }) {
               : `هنوز هیچ محصولی برای دسته‌بندی ${getCategoryLabel(category)} ثبت نکرده‌اید.`}
           </p>
           {!hasActiveFilter && can("products.create") && (
-            <button
-              onClick={() =>
-                router.push(
-                  `/p-admin/admin-categories/category-products/${categoryId}/add-product`
-                )
-              }
+            <Link
+              href={addProductHref}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[var(--radius)] text-sm font-bold text-white hover:-translate-y-0.5 transition-all"
               style={{ background: "var(--color-primary)" }}
             >
               <FaPlus size={12} /> افزودن اولین محصول
-            </button>
+            </Link>
           )}
         </div>
       ) : (
@@ -379,7 +390,6 @@ export default function CategoryProductsClient({ categoryId }) {
               key={product._id}
               product={product}
               onDelete={handleDeleteProduct}
-              onEdit={() => router.push(`/p-admin/admin-products/edit/${product._id}`)}
               onViewVariants={() =>
                 router.push(`/p-admin/admin-products/${product._id}/variants`)
               }

@@ -11,7 +11,7 @@ import { buildGalleryImages } from "@/lib/variantImages";
  * یکتاسازی و حلِ تصاویرِ سطحِ مقدار در buildGalleryImages انجام می‌شود.
  * Rendered by ProductTemplate (server component).
  */
-const ProductClientSection = ({ product }) => {
+const ProductClientSection = ({ product, topSection = null }) => {
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [selection, setSelection] = useState({});
 
@@ -38,6 +38,7 @@ const ProductClientSection = ({ product }) => {
       <div className="w-full min-w-0">
         <ProductInfo
           product={product}
+          topSection={topSection}
           selectedVariant={selectedVariant}
           onVariantChange={setSelectedVariant}
           onSelectionChange={setSelection}

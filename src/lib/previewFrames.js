@@ -23,4 +23,9 @@ export const PREVIEW_FRAMES = {
     page: "bg-white",
     column: "site-container py-6 md:py-8",
   },
+  // مودالِ «آیتمِ بالای صفحه»ی محصول — column همان بدنه‌ی TopItemModal است
+  productModal: {
+    page: "bg-black/40 px-4 py-10",
+    column: "mx-auto w-full min-w-0 max-w-4xl bg-white p-4 sm:p-6",
+  },
 };

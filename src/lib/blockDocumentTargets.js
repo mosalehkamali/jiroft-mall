@@ -14,6 +14,8 @@ export const BLOCK_DOCUMENT_TARGETS = [
   { collection: "series", paths: ["articleBlocks", "articleBlocksBottom"] },
   { collection: "sports", paths: ["brochure.blocks"] },
   { collection: "audiencepages", paths: ["brochure.blocks"] },
+  // محتوای مودالِ «آیتم‌های بالای صفحه»ی محصول (topItems[].blocks)
+  { collection: "products", paths: [], arrayOfObjects: ["topItems"] },
 ];
 
 export const getBlockPath = (doc, path) => path.split(".").reduce((value, key) => (value ? value[key] : undefined), doc);

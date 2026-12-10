@@ -11,6 +11,7 @@ import { formatPriceWithCurrency } from 'base/utils/formatters';
 import { flowSignature } from '@/lib/cart';
 import FlowSelectionsList from '@/components/modules/orderFlow/FlowSelectionsList';
 import VariantSummary from '@/components/order/VariantSummary';
+import ProductName from '@/components/common/ProductName';
 
 const CartItems = ({ items, onUpdateQuantity, onRemoveItem, onRemoveFlowSelection, isLoading }) => {
 
@@ -79,21 +80,6 @@ const CartItems = ({ items, onUpdateQuantity, onRemoveItem, onRemoveFlowSelectio
           item.product?.variant?.attributeLabels ||
           null;
 
-        // جداسازی بخش فارسی و انگلیسی نام (مثل صفحه محصول)
-        const splitName = (text) => {
-          if (!text) return { farsi: '', english: '' };
-          const match = text.match(/[a-zA-Z(].*/);
-          if (match) {
-            return {
-              farsi:   text.substring(0, match.index).trim(),
-              english: match[0].trim(),
-            };
-          }
-          return { farsi: text, english: '' };
-        };
-
-        const { farsi, english } = splitName(productName);
-
         return (
           <div
             key={`${item.productId}-${item.variantId ?? 'base'}-${flowSignature(item.flowSelections)}`}
@@ -119,25 +105,9 @@ const CartItems = ({ items, onUpdateQuantity, onRemoveItem, onRemoveFlowSelectio
               <div className="flex-1 min-w-0 flex flex-col">
                 {/* نام محصول — هماهنگ با ProductHeader */}
                 <Link href={productHref} className="mb-1.5 block whitespace-normal [overflow-wrap:anywhere] hover:text-[var(--color-primary)]">
-                  {farsi && (
-                    <h3 className="text-sm md:text-base font-bold text-[var(--color-dark)] leading-snug tracking-tight">
-                      {farsi}
-                    </h3>
-                  )}
-                  {english && (
-                    <span
-                      className="block text-xs md:text-sm font-bold text-[var(--color-dark)] tracking-tight mt-0.5"
-                      dir="ltr"
-                    >
-                      {english}
-                    </span>
-                  )}
-                  {/* اگر نام فقط انگلیسی بود */}
-                  {!farsi && !english && productName && (
-                    <h3 className="text-sm md:text-base font-bold text-[var(--color-dark)] leading-snug tracking-tight">
-                      {productName}
-                    </h3>
-                  )}
+                  <h3 className="text-sm md:text-base font-bold text-[var(--color-dark)] leading-snug tracking-tight">
+                    <ProductName name={productName} />
+                  </h3>
                 </Link>
 
                 {/* واریانت — زیر نام محصول */}

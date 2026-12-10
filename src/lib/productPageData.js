@@ -6,6 +6,7 @@ import { getProductBySlug } from "base/services/product.service";
 import { getApprovedReviews } from "base/services/comment.service";
 import { getRate } from "base/services/priceEngine";
 import { getProductDisplayPrice } from "base/services/productDisplayPrice.service";
+import { getProductTopItems } from "base/services/productTopItems.service";
 import { preloadProductImage } from "./productImageHints";
 import { isFeatureEnabled } from "@/lib/features";
 
@@ -41,11 +42,19 @@ export async function getProductPageData(slug) {
   // product must remain a 404 even when pricing infrastructure is unavailable.
   const inputsPromise = Promise.all([getRate(), getProductPricingUser()])
     .then(([rate, user]) => ({ rate, user }), error => ({ error }));
+  // «آیتم‌های بالای صفحه» (تنظیماتِ محصول). خطایشان صفحه را نمی‌شکند: بدونِ آن‌ها
+  // همان توضیحِ کوتاهِ قبلی نشان داده می‌شود.
+  const topItemsPromise = productPromise.then(product =>
+    !product || product.error ? null : getProductTopItems(product._id)
+  ).catch(error => {
+    console.error("Product top items unavailable", error);
+    return null;
+  });
   const product = await productPromise;
   if (!product || product.error) return { product };
   const inputs = await inputsPromise;
   if (inputs.error) throw inputs.error;
   const { rate, user } = inputs;
-  const pricing = await getProductDisplayPrice(product, rate, user);
-  return { product, rate, pricing, reviewsPromise, personalized: Boolean(user) };
+  const [pricing, topItems] = await Promise.all([getProductDisplayPrice(product, rate, user), topItemsPromise]);
+  return { product, rate, pricing, reviewsPromise, topItems, personalized: Boolean(user) };
 }

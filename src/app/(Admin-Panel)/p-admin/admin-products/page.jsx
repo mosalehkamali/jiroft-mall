@@ -1,8 +1,9 @@
 'use client';
 
 import { getCategoryLabel } from "base/utils/categoryLabel";
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { ProductCard } from '@/components/admin';
 import AdminLoader from '@/components/admin/AdminLoader';
@@ -13,6 +14,7 @@ import { useAdminPermissions } from '@/components/admin/AdminPermissionProvider'
 import useSWR from 'swr';
 import storeConfig from 'base/store.config';
 import { isFeatureEnabled } from '@/lib/features';
+import { withReturnTo } from '@/lib/adminReturnTo';
 
 const DEPARTMENTS_ON = isFeatureEnabled('departments');
 const BRANDS_ON = isFeatureEnabled('brands');
@@ -21,20 +23,47 @@ const SERIES_ON = isFeatureEnabled('series');
 // 🟢 داده‌ی مرجع (ورزش/برند/دسته/سری) — به‌ندرت تغییر می‌کند، پنجره‌ی ۵ دقیقه‌ای.
 const REF_DATA = { dedupingInterval: 300_000 };
 
-export default function AdminProducts() {
+export default function AdminProductsPage() {
+  return (
+    <Suspense fallback={<AdminLoader />}>
+      <AdminProducts />
+    </Suspense>
+  );
+}
+
+function AdminProducts() {
   const router = useRouter();
   const { can } = useAdminPermissions();
-  const [search, setSearch] = useState('');
+  // صفحه، جستجو و فیلترها در آدرس می‌مانند (q, page, sport, category, brand, serie)
+  // تا برگشت از ویرایشِ محصول (?from=) دقیقاً به همین فهرست برسد.
+  const initial = useSearchParams();
+  const [search, setSearch] = useState(() => initial.get('q') || '');
   // کلیدِ SWR از عبارتِ debounce‌شده ساخته می‌شود تا هر کلیدِ کیبورد یک کلیدِ
   // کشِ تازه (و یک درخواست) نسازد — همان ۳۰۰ms قبلی.
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [page, setPage] = useState(1);
+  const [debouncedSearch, setDebouncedSearch] = useState(() => (initial.get('q') || '').trim());
+  const [page, setPage] = useState(() => Math.max(1, Number.parseInt(initial.get('page'), 10) || 1));
 
   // ─── فیلترها ───
-  const [sportFilter, setSportFilter] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('');
-  const [brandFilter, setBrandFilter] = useState('');
-  const [serieFilter, setSerieFilter] = useState(''); // فقط سری‌های ریشه (level 0)
+  const [sportFilter, setSportFilter] = useState(() => initial.get('sport') || '');
+  const [categoryFilter, setCategoryFilter] = useState(() => initial.get('category') || '');
+  const [brandFilter, setBrandFilter] = useState(() => initial.get('brand') || '');
+  const [serieFilter, setSerieFilter] = useState(() => initial.get('serie') || ''); // فقط سری‌های ریشه (level 0)
+
+  const urlState = new URLSearchParams();
+  if (debouncedSearch) urlState.set('q', debouncedSearch);
+  if (page > 1) urlState.set('page', String(page));
+  if (sportFilter) urlState.set('sport', sportFilter);
+  if (categoryFilter) urlState.set('category', categoryFilter);
+  if (brandFilter) urlState.set('brand', brandFilter);
+  if (serieFilter) urlState.set('serie', serieFilter);
+  const urlQuery = urlState.toString();
+  const addHref = withReturnTo('/p-admin/admin-products/add', `/p-admin/admin-products${urlQuery ? `?${urlQuery}` : ''}`);
+
+  useEffect(() => {
+    if (urlQuery === window.location.search.replace(/^\?/, '')) return;
+    // replaceState با روترِ Next یکپارچه است و درخواستی به سرور نمی‌زند
+    window.history.replaceState(null, '', urlQuery ? `?${urlQuery}` : window.location.pathname);
+  }, [urlQuery]);
 
   // ─── گزینه‌های فیلتر (🟢 داده‌ی مرجع — با SWR کش می‌شود) ───
   // این چهار درخواست قبلاً در هر بار ورود به صفحه دوباره زده می‌شدند. حالا در
@@ -109,7 +138,6 @@ export default function AdminProducts() {
     } catch { showError('خطا', 'خطا در حذف محصول'); }
   };
 
-  const handleEdit = (product) => router.push(`/p-admin/admin-products/edit/${product._id}`);
   const handleViewVariants = (product) => router.push(`/p-admin/admin-products/${product._id}/variants`);
 
   const filtered = products;
@@ -144,13 +172,13 @@ export default function AdminProducts() {
             />
           </div>
           {can('products.create') && (
-          <button
-            onClick={() => router.push('/p-admin/admin-products/add')}
+          <Link
+            href={addHref}
             className="flex items-center gap-2 px-4 py-2.5 rounded-[var(--radius)] text-sm font-bold text-white hover:shadow-lg hover:shadow-[var(--color-primary)]/25 hover:-translate-y-0.5 active:scale-95 transition-all"
             style={{ background: 'var(--color-primary)' }}
           >
             <FiPlus size={16} /> افزودن محصول
-          </button>
+          </Link>
           )}
           {can('products.create') && (
           <button
@@ -256,13 +284,13 @@ export default function AdminProducts() {
             {search ? 'عبارت جستجو را تغییر دهید' : 'هنوز هیچ محصولی اضافه نشده'}
           </p>
           {!search && can('products.create') && (
-            <button
-              onClick={() => router.push('/p-admin/admin-products/add')}
-              className="text-sm font-bold px-5 py-2.5 rounded-[var(--radius)] text-white transition-all"
+            <Link
+              href={addHref}
+              className="inline-block text-sm font-bold px-5 py-2.5 rounded-[var(--radius)] text-white transition-all"
               style={{ background: 'var(--color-primary)' }}
             >
               افزودن اولین محصول
-            </button>
+            </Link>
           )}
         </div>
       ) : (
@@ -278,7 +306,6 @@ export default function AdminProducts() {
             >
               <ProductCard
                 product={product}
-                onEdit={handleEdit}
                 onDelete={handleDelete}
                 onViewVariants={handleViewVariants}
               />

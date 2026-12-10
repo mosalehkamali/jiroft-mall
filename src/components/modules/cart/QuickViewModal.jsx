@@ -13,6 +13,7 @@ import {
 import { toast } from "react-toastify";
 import { useOrderFlowCart } from "@/components/modules/orderFlow/useOrderFlowCart";
 import GalleryImageViewer from "@/components/ui/GalleryImageViewer";
+import ProductName from "@/components/common/ProductName";
 import VariantSelector from "@/components/templates/product/VariantSelector";
 import AddToCartButton from "@/components/templates/product/AddToCartButton";
 import PurchaseUnavailable from "@/components/templates/product/PurchaseUnavailable";
@@ -368,28 +369,9 @@ function QuickViewContent({
           {/* برند و عنوان */}
           <div className="flex items-start gap-3 mt-1">
             <div className="flex-1 min-w-0">
-              {(() => {
-                const match = product.name.match(/[a-zA-Z\(].*/);
-                const farsi = match
-                  ? product.name.substring(0, match.index).trim()
-                  : product.name;
-                const english = match ? match[0].trim() : "";
-                return (
-                  <>
-                    <h2 className="text-base sm:text-lg lg:text-xl font-bold leading-snug line-clamp-2">
-                      {farsi}
-                    </h2>
-                    {english && (
-                      <p
-                        className="text-sm sm:text-base lg:text-lg font-semibold mt-0.5 tracking-wide text-gray-600 truncate"
-                        dir="ltr"
-                      >
-                        {english}
-                      </p>
-                    )}
-                  </>
-                );
-              })()}
+              <h2 className="text-base sm:text-lg lg:text-xl font-bold leading-snug line-clamp-2">
+                <ProductName name={product.name} />
+              </h2>
             </div>
             {product.brand?.logo && (
               <a

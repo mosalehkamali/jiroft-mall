@@ -113,6 +113,7 @@ function pageHarness({ product, rate, reviews, pricing, user = null }) {
     "next/headers": { cookies: async () => ({ get: () => user ? { value: "token" } : undefined }) },
     "base/utils/auth": { verifyToken: () => user },
     "base/services/product.service": { getProductBySlug: () => { calls.push("product"); return product; } },
+    "base/services/productTopItems.service": { getProductTopItems: async () => null },
     "base/services/comment.service": { getApprovedReviews: () => { calls.push("reviews"); return reviews; } },
     "base/services/priceEngine": { getRate: () => { calls.push("rate"); return rate; } },
     "base/services/productDisplayPrice.service": { getProductDisplayPrice: async (p, r, u) => {

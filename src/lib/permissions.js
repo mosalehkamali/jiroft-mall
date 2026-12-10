@@ -1119,6 +1119,10 @@ export const ADMIN_ROUTE_PERMISSIONS = {
   "/p-admin/admin-products/[productId]/regenerate": ["products.edit"],
   "/p-admin/admin-products/[productId]/variants": ["variants.view"],
   "/p-admin/admin-products/[productId]/variants/add": ["variants.edit"],
+  // تنظیماتِ محصول (آیتم‌های بالای صفحه) و محتوای مودالِ هر آیتم
+  "/p-admin/admin-products/[productId]/settings": ["products.edit"],
+  "/p-admin/admin-products/[productId]/settings/top-items/[itemId]": ["products.edit"],
+  "/p-admin/admin-products/[productId]/settings/top-items/[itemId]/preview": ["products.edit"],
 
   // بازار دست دوم
   "/p-admin/admin-secondHands": ["secondHand.view"],
