@@ -34,7 +34,7 @@ function siteImageFallbackScript(src) {
       const applyFallback = (img) => {
         if (!(img instanceof HTMLImageElement)) return;
 
-        const fallbackUrl = new URL(fallbackSrc, window.location.origin).href;
+        const fallbackUrl = new URL(img.dataset.fallbackSrc || fallbackSrc, window.location.origin).href;
         const currentSrc = img.currentSrc || img.src || "";
 
         if (img.dataset.fallbackApplied === "true" || currentSrc === fallbackUrl) {
@@ -50,7 +50,7 @@ function siteImageFallbackScript(src) {
           source.removeAttribute("srcset");
         });
 
-        img.src = fallbackSrc;
+        img.src = fallbackUrl;
       };
 
       window.addEventListener(

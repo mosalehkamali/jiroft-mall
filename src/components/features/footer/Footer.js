@@ -72,7 +72,20 @@ export default function Footer({ footer = defaultSiteFooter() }) {
                 <a referrerPolicy="origin" target="_blank" href={`https://trustseal.enamad.ir/?${enamadQuery}`}>
                   {/* The issuer requires its original image URL and the referring origin. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img referrerPolicy="origin" src={`https://trustseal.enamad.ir/logo.aspx?${enamadQuery}`} alt="" style={{ cursor: "pointer" }} code={brand.enamad.code} />
+                  <img
+                    loading="lazy"
+                    fetchPriority="low"
+                    decoding="async"
+                    width={125}
+                    height={136}
+                    className="object-contain"
+                    data-fallback-src={brand.enamad.fallbackImage}
+                    referrerPolicy="origin"
+                    src={`https://trustseal.enamad.ir/logo.aspx?${enamadQuery}`}
+                    alt={`نماد اعتماد الکترونیکی ${brand.name}`}
+                    style={{ cursor: "pointer" }}
+                    code={brand.enamad.code}
+                  />
                 </a>
               </div>
             ) : null}
