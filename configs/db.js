@@ -39,7 +39,9 @@ const connectToDB = async () => {
       autoIndex: false,
       // اگر کانکشن idle بماند بسته شود تا اتصال‌ها آزاد شوند
       maxIdleTimeMS: 30000,
-      serverSelectionTimeoutMS: 10000,
+      // The Chabokan replica set (Iran) can take ~11s to select from abroad or a slow
+      // link; 10s failed those connections outright.
+      serverSelectionTimeoutMS: 30000,
       socketTimeoutMS: 45000,
     };
 
