@@ -15,11 +15,33 @@ import {
 
 const TicketSchema = new mongoose.Schema(
   {
+    // کاربرِ صاحب تیکت؛ فقط تیکتِ مهمان (سوال از صفحه‌ی محصول بدون حساب) user ندارد
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      required: function () {
+        return !this.guest?.phone;
+      },
       index: true,
+    },
+
+    // تماسِ کاربرِ بدون حساب — شماره تأییدنشده است، پس هرگز به حسابی وصل نمی‌شود
+    guest: {
+      type: new mongoose.Schema(
+        {
+          name: { type: String, required: true, trim: true, maxlength: 100 },
+          phone: { type: String, required: true, match: /^09\d{9}$/ },
+        },
+        { _id: false }
+      ),
+      default: undefined,
+    },
+
+    // مسیرِ صفحه‌ای از سایت که تیکت از آن ثبت شده (مثلاً صفحه‌ی محصول)
+    sourceUrl: {
+      type: String,
+      default: "",
+      maxlength: 2000,
     },
 
     subject: {

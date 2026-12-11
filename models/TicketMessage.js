@@ -28,11 +28,15 @@ const TicketMessageSchema = new mongoose.Schema(
       index: true,
     },
 
-    // فرستنده: خودِ مشتری یا یک ادمین (هر دو در کالکشن User هستند)
+    // فرستنده: خودِ مشتری یا یک ادمین (هر دو در کالکشن User هستند).
+    // پیامِ کاربرِ مهمان (تیکتِ بدون حساب) فرستنده ندارد؛ ادمین همیشه دارد.
     sender: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      required: function () {
+        return this.senderRole === "admin";
+      },
+      default: null,
     },
 
     senderRole: {

@@ -32,6 +32,7 @@ import {
   FaTimes,
   FaSpinner,
   FaInbox,
+  FaLink,
 } from "react-icons/fa";
 import {
   DEPARTMENT_LABELS,
@@ -71,6 +72,15 @@ function formatDate(value) {
     }).format(new Date(value));
   } catch {
     return "";
+  }
+}
+
+// مسیرِ ذخیره‌شده percent-encoded است (آدرس‌های فارسی)؛ برای نمایش خوانا می‌شود
+function safeDecode(path) {
+  try {
+    return decodeURI(path);
+  } catch {
+    return path;
   }
 }
 
@@ -199,7 +209,7 @@ function AdminAttachmentUploader({ onChange, disabled }) {
 }
 
 /* ─── حباب پیام ──────────────────────────────────────────────────────── */
-function MessageBubble({ message }) {
+function MessageBubble({ message, guestName }) {
   const mine = message.senderRole === "admin";
   return (
     <motion.div
@@ -220,7 +230,7 @@ function MessageBubble({ message }) {
             </>
           ) : (
             <>
-              {fullName(message.sender) || "کاربر"}
+              {fullName(message.sender) || guestName || "کاربر"}
               <FaUser size={10} />
             </>
           )}
@@ -439,6 +449,8 @@ export default function AdminTicketChat({ ticketId }) {
   const isClosed = ticket.status === "closed";
   const orderId = ticket.relatedOrder?._id;
   const paymentOrderId = ticket.relatedPayment?.order;
+  // تیکتِ مهمان (سوال از صفحه‌ی محصول بدون حساب) به‌جای user، guest = {name, phone} دارد
+  const contact = ticket.user || ticket.guest;
 
   return (
     <div dir="rtl">
@@ -495,16 +507,35 @@ export default function AdminTicketChat({ ticketId }) {
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 mb-5 flex flex-wrap gap-x-6 gap-y-2 text-xs font-bold text-gray-500">
         <span className="flex items-center gap-1.5">
           <FaUser size={10} className="text-gray-300" />
-          {fullName(ticket.user) || "کاربر"}
+          {fullName(contact) || "کاربر"}
+          {ticket.guest ? (
+            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-50 text-amber-600">
+              مهمان — بدون حساب؛ پاسخ را از طریق تماس/پیامک اطلاع دهید
+            </span>
+          ) : null}
         </span>
-        {ticket.user?.phone ? (
+        {contact?.phone ? (
           <a
-            href={`tel:${ticket.user.phone}`}
+            href={`tel:${contact.phone}`}
             className="flex items-center gap-1.5 hover:text-[var(--color-primary)]"
           >
             <FaPhone size={10} className="text-gray-300" />
             <span className="font-mono" dir="ltr">
-              {ticket.user.phone}
+              {contact.phone}
+            </span>
+          </a>
+        ) : null}
+        {ticket.sourceUrl ? (
+          <a
+            href={ticket.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 min-w-0 text-[var(--color-primary)] hover:underline"
+          >
+            <FaLink size={10} className="shrink-0" />
+            صفحه‌ی مبدأ:
+            <span className="max-w-[18rem] truncate" dir="ltr">
+              {safeDecode(ticket.sourceUrl)}
             </span>
           </a>
         ) : null}
@@ -564,7 +595,7 @@ export default function AdminTicketChat({ ticketId }) {
         style={{ background: "var(--admin-bg)" }}
       >
         {messages.map((m) => (
-          <MessageBubble key={m._id} message={m} />
+          <MessageBubble key={m._id} message={m} guestName={ticket.guest?.name} />
         ))}
         <div ref={bottomRef} />
       </div>

@@ -46,7 +46,7 @@ export async function GET(req) {
     if (TICKET_PRIORITIES.includes(priority)) filter.priority = priority;
     if (assignedAdmin === "none") filter.assignedAdmin = null;
     else if (assignedAdmin) filter.assignedAdmin = assignedAdmin;
-    Object.assign(filter, withSearch(filter, q, ["subject"]));
+    Object.assign(filter, withSearch(filter, q, ["subject", "guest.name", "guest.phone"]));
 
     const [tickets, counts] = await Promise.all([
       Ticket.find(filter)

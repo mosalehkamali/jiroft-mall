@@ -9,6 +9,7 @@ import AddToCartButton from "./AddToCartButton";
 import PurchaseUnavailable from "./PurchaseUnavailable";
 import { isFeatureEnabled } from "@/lib/features";
 import WishlistButton from "./WishlistButton";
+import ProductQuestion from "./ProductQuestion";
 import VariantSelector from "./VariantSelector";
 import { useOrderFlowCart } from "@/components/modules/orderFlow/useOrderFlowCart";
 import { flyToCart } from "@/lib/flyToCart";
@@ -488,6 +489,9 @@ const ProductInfo = ({ product, selectedVariant, onVariantChange, onSelectionCha
 
       {/* CTA Section */}
       <div className="mt-4">
+        {/* «سوالی دارید؟» → تیکت پشتیبانی، حتی بدون حساب کاربری */}
+        {isFeatureEnabled("tickets") && <ProductQuestion product={product} />}
+
         {/* نمایش ارور بالا سر دکمه با انیمیشن Pulse در صورت وجود */}
         {errorMessage && (
           <div className="flex items-center gap-2 py-2.5 px-4 mb-3 text-sm font-bold text-red-600 bg-red-50 border border-red-200 rounded-lg animate-pulse w-fit">

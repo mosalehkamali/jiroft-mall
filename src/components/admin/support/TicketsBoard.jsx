@@ -309,10 +309,16 @@ export default function TicketsBoard() {
                   <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs font-bold text-gray-500 mt-3 pt-3 border-t border-gray-50">
                     <span className="flex items-center gap-1.5">
                       <FaUser size={10} className="text-gray-300" />
-                      {fullName(t.user) || "کاربر"}
-                      {t.user?.phone ? (
+                      {/* تیکتِ مهمان (سوال از صفحه‌ی محصول بدون حساب): guest = {name, phone} */}
+                      {fullName(t.user || t.guest) || "کاربر"}
+                      {(t.user || t.guest)?.phone ? (
                         <span className="text-gray-400 font-mono" dir="ltr">
-                          {t.user.phone}
+                          {(t.user || t.guest).phone}
+                        </span>
+                      ) : null}
+                      {t.guest ? (
+                        <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-50 text-amber-600">
+                          مهمان
                         </span>
                       ) : null}
                     </span>

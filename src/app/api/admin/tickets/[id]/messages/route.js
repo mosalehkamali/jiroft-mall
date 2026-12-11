@@ -67,8 +67,11 @@ export async function POST(req, { params }) {
     await ticket.save();
 
     // ─── ایمیل اعلان برای کاربر (اگر ایمیل دارد) — خطای ایمیل پاسخ را متوقف نمی‌کند ───
+    // تیکتِ مهمان حساب و ایمیلی ندارد؛ پاسخ را کارشناس از راه شماره‌ی ثبت‌شده می‌رساند
     try {
-      const customer = await User.findById(ticket.user).select("email").lean();
+      const customer = ticket.user
+        ? await User.findById(ticket.user).select("email").lean()
+        : null;
       if (customer?.email) {
         await sendTicketReplyEmail(ticket, body, attachments.length, customer.email);
       }
