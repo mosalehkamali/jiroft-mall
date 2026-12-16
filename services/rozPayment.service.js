@@ -84,7 +84,7 @@ export async function confirmRozPayment({ orderId, userId, code }) {
       throw new RozFlowError(err.message);
     } else {
       // dead payment (-1 credit, -2 failed, -18 expired, …): nothing was deducted, free the order
-      await cancelUnpaidOrder(order._id);
+      await cancelUnpaidOrder(order._id, { reason: "payment_failed", detail: `رزپرداخت: ${err.message}` });
       throw new RozFlowError(`${err.message}. سفارش لغو شد؛ می‌توانید با روش دیگری پرداخت کنید.`, 409);
     }
   }

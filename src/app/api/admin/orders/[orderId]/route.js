@@ -159,8 +159,10 @@ export async function GET(req, { params }) {
       })
       .populate({
         path: "payments",
-        select: "method amount status bankReceipt onlinePayment createdAt meta",
+        select: "method amount status bankReceipt onlinePayment createdAt updatedAt meta",
       })
+      .select("+cancellation")
+      .populate({ path: "cancellation.by", model: "User", select: "name lastName" })
       .populate({
         path: "items.product",
         model: "Product",
@@ -274,6 +276,9 @@ export async function PATCH(req, { params }) {
           if (err instanceof RozError) return NextResponse.json({ message: `لغو در رزپرداخت انجام نشد: ${err.message}` }, { status: 409 });
           throw err;
         }
+        update.cancellation = { reason: "admin", at: new Date(), by: update.reviewedBy };
+      } else if (fulfillmentStatus !== "CANCELED") {
+        update.cancellation = null;
       }
       if (current && fulfillmentStatus === "CANCELED" && current.fulfillmentStatus !== "CANCELED" && current.inventoryReserved) {
         await releaseOrderStock(current.items);
@@ -298,8 +303,10 @@ export async function PATCH(req, { params }) {
       })
       .populate({
         path: "payments",
-        select: "method amount status bankReceipt onlinePayment createdAt meta",
+        select: "method amount status bankReceipt onlinePayment createdAt updatedAt meta",
       })
+      .select("+cancellation")
+      .populate({ path: "cancellation.by", model: "User", select: "name lastName" })
       .populate({
         path: "items.product",
         model: "Product",

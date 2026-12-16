@@ -271,6 +271,22 @@ const OrderSchema = new mongoose.Schema(
       default: "WAITING",
     },
 
+    // چرا، کِی و توسط چه کسی لغو شد (src/lib/orderCancellation.js). داخلی است:
+    // select:false تا به مشتری نرسد. با خروج از لغو null می‌شود.
+    cancellation: {
+      type: new mongoose.Schema(
+        {
+          reason: { type: String, enum: ["expired", "payment_failed", "admin"] },
+          at: { type: Date, default: Date.now },
+          detail: { type: String, default: "" },
+          by: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+        },
+        { _id: false },
+      ),
+      default: undefined,
+      select: false,
+    },
+
     // فقط توسط orderFulfillmentSync.js ست می‌شود (نه PATCH دستی ادمین) — پایه‌ی
     // زمان‌بندیِ پیگیریِ «آیا سفارش به‌دستتان رسید؟» سه روز بعد.
     deliveredAt: { type: Date, default: null },

@@ -41,6 +41,7 @@ globalThis.fetch = async (url) => {
   return new Response("", { status: 404 });
 };
 
+let describeCancellation;
 let repl, Order, Payment, Product, svc, online, client, product;
 const user = new mongoose.Types.ObjectId();
 
@@ -55,6 +56,7 @@ before(async () => {
   svc = await import("../services/rozPayment.service.js");
   online = await import("../services/onlinePayment.service.js");
   client = await import("../services/payments/rozpardakht.js");
+  ({ describeCancellation } = await import("../src/lib/orderCancellation.js"));
   product = await Product.create({ name: "کفش", sku: "R1", basePrice: 1000, stock: 10 });
 });
 after(async () => {
@@ -143,6 +145,14 @@ test("a lost confirm answer: expiry asks first and keeps a paid order, cancels a
   await online.expireUnpaidOnlineOrders();
   assert.equal((await Order.findById(paidOrder._id).lean()).paymentStatus, "PAID");
   assert.equal((await Order.findById(unpaidOrder._id).lean()).fulfillmentStatus, "CANCELED");
+  assert.equal((await Order.findById(unpaidOrder._id).lean()).cancellation, undefined, "never selected by default");
+  const shown = await Order.findById(unpaidOrder._id).select("+cancellation").populate("payments").lean();
+  assert.equal(shown.cancellation.reason, "expired");
+  assert.match(describeCancellation(shown).reason, /مهلت.*کد پیامکی/);
+  // cancelled before reasons were recorded: told from the failed payment
+  const legacy = describeCancellation({ ...shown, cancellation: undefined });
+  assert.equal(legacy.at, shown.payments[0].updatedAt);
+  assert.match(legacy.reason, /مهلت/);
   assert.equal(await stock(), before + 1);
 });
 
@@ -153,7 +163,19 @@ test("a dead payment cancels the order and gives the stock back", async () => {
   globalThis.fetch = async (url, init) => (url.includes("/confirmpayment/") ? new Response('"-18"', { status: 406 }) : realFetch(url, init));
   await assert.rejects(svc.confirmRozPayment({ orderId: order._id, userId: user, code: OTP }), (e) => e.status === 409 && /منقضی|تمام شده/.test(e.message));
   globalThis.fetch = realFetch;
-  assert.equal((await Order.findById(order._id).lean()).fulfillmentStatus, "CANCELED");
+  const dead = await Order.findById(order._id).select("+cancellation").populate("payments").lean();
+  assert.equal(dead.fulfillmentStatus, "CANCELED");
+  assert.match(describeCancellation(dead).reason, /^رزپرداخت: /);
+  assert.ok(dead.cancellation.at instanceof Date);
+
+  // the admin route's update: cancel records the admin, reopening clears it
+  const { updateOrderWithWallet } = await import("../services/walletOrder.service.js");
+  const read = () => Order.findById(order._id).select("+cancellation").lean();
+  await updateOrderWithWallet(order._id, { fulfillmentStatus: "WAITING", cancellation: null });
+  assert.equal((await read()).cancellation, null);
+  await updateOrderWithWallet(order._id, { fulfillmentStatus: "CANCELED", cancellation: { reason: "admin", at: new Date(), by: user } });
+  assert.equal(describeCancellation(await read()).by, "ادمین");
+  assert.equal(describeCancellation({ ...(await read()), cancellation: { reason: "admin", by: { name: "علی", lastName: "رضایی" } } }).by, "علی رضایی");
   assert.equal(await stock(), before + 1);
 });
 

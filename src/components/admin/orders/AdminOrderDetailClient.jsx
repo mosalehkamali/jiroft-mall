@@ -29,6 +29,7 @@ import DownloadInvoiceButton from "@/components/order/DownloadInvoiceButton";
 import FlowProductIdentity from "@/components/order/FlowProductIdentity";
 import OrderFlowSelectionsView from "@/components/order/OrderFlowSelectionsView";
 import { buildStepSequence } from "@/lib/flowTraversal";
+import { describeCancellation } from "@/lib/orderCancellation";
 import VariantSummary from "@/components/order/VariantSummary";
 import InstallmentChecksPanel from "@/components/admin/financial/InstallmentChecksPanel";
 import { useAdminPermissions } from "@/components/admin/AdminPermissionProvider";
@@ -2572,6 +2573,7 @@ export default function AdminOrderDetailClient({ orderId }) {
   const payCfg = PAYMENT_STATUS[order.paymentStatus];
   const fulCfg = FULFILLMENT_STATUS[order.fulfillmentStatus];
   const methodCfg = PAYMENT_METHOD[order.paymentMethod];
+  const cancellation = describeCancellation(order);
   const pendingReceipts = order.payments?.filter(
     (p) => p.method === "BANK_RECEIPT" && p.status === "PENDING"
   ).length || 0;
@@ -2730,6 +2732,14 @@ export default function AdminOrderDetailClient({ orderId }) {
                       {methodCfg.label}
                     </span>
                   )}
+                </div>
+              )}
+
+              {cancellation && (
+                <div className="text-xs leading-6 text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                  <p><span className="font-bold">علت لغو: </span>{cancellation.reason}</p>
+                  <p><span className="font-bold">لغو توسط: </span>{cancellation.by}</p>
+                  <p><span className="font-bold">زمان لغو: </span>{toFarsiDate(cancellation.at)}</p>
                 </div>
               )}
             </div>

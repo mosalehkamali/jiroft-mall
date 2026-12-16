@@ -191,11 +191,14 @@ export async function markRozPaid(paymentId, invoice) {
   );
 }
 
-/** Cancel an unpaid order, give its stock and used products back. false if it was no longer unpaid. */
-export async function cancelUnpaidOrder(_id) {
+/**
+ * Cancel an unpaid order, give its stock and used products back. false if it was no longer unpaid.
+ * `cancellation` = { reason, detail } is what the admin order page shows.
+ */
+export async function cancelUnpaidOrder(_id, cancellation = { reason: "expired" }) {
   const order = await Order.findOneAndUpdate(
     { _id, paymentStatus: "UNPAID", fulfillmentStatus: "WAITING" },
-    { $set: { fulfillmentStatus: "CANCELED", inventoryReserved: false } },
+    { $set: { fulfillmentStatus: "CANCELED", inventoryReserved: false, cancellation: { at: new Date(), ...cancellation } } },
     { returnDocument: "before" },
   ).lean();
   if (!order) return false;
