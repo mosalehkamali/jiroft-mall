@@ -83,7 +83,7 @@ export async function createProductQuestionTicket({ userId = null, productId, so
   }
 
   // اعلان پنل ادمین (خطایش بلعیده می‌شود)
-  await notifyNewTicket(ticket);
+  await notifyNewTicket(ticket, { body: value.question });
 
   return { ticketId: String(ticket._id) };
 }

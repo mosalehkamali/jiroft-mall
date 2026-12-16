@@ -440,6 +440,7 @@ export const NOTIFICATION_TYPE_PERMISSIONS = {
   new_payment: "payments.view",
   new_ticket: "tickets.view",
   new_comment: "comments.view",
+  new_user: "users.view",
 };
 
 /** شمارنده‌ی «پیام تماسِ جدید» جدا از Notification است. */

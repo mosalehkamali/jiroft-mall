@@ -74,7 +74,7 @@ export async function POST(req, { params }) {
     await ticket.save();
 
     // پاسخ کاربر → نیازِ رسیدگیِ ادمین → اعلانِ پنل (خطا بلعیده می‌شود)
-    await notifyNewTicket(ticket, { reply: true });
+    await notifyNewTicket(ticket, { reply: true, body });
 
     const populated = await TicketMessage.findById(message._id)
       .populate("sender", "name lastName avatar")

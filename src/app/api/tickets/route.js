@@ -161,7 +161,7 @@ export async function POST(req) {
     });
 
     // اعلانِ پنل ادمین (خطا بلعیده می‌شود؛ جریان تیکت هرگز نمی‌شکند)
-    await notifyNewTicket(ticket);
+    await notifyNewTicket(ticket, { body });
 
     return NextResponse.json({ ticket: { _id: ticket._id } }, { status: 201 });
   } catch (error) {

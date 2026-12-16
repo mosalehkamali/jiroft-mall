@@ -656,7 +656,11 @@ export async function POST(req) {
       }
     }
 
-    // پرداخت آنلاین: ایمیل، اعلان و فاکتور محک بعد از تأییدِ درگاه (onlinePayment.service)
+    // پرداخت آنلاین و رزپرداخت: مدیر همین حالا خبردار می‌شود؛ ایمیلِ فاکتور و
+    // فاکتور محک بعد از تأییدِ پرداخت (onlinePayment.service)
+    if (paymentMethod === "ONLINE" || paymentMethod === "ROZPARDAKHT") {
+      await notifyNewOrder(order, { awaitingPayment: true });
+    }
     if (paymentMethod === "ONLINE") {
       return NextResponse.json(
         { message: "در حال انتقال به درگاه پرداخت", orderId: order._id, trackingCode: order.trackingCode, totalPrice: order.totalPrice, paymentUrl },

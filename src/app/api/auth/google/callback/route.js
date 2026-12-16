@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { OAuth2Client } from 'google-auth-library';
 import connectToDB from 'base/configs/db';
 import User from 'base/models/User';
+import { notifyNewUser } from 'base/services/notificationService';
 import { tokenGenrator, generateRefreshToken } from 'base/utils/auth';
 import { splitFullName } from 'base/utils/userName';
 import recordAdminLogin from '@/lib/recordAdminLogin';
@@ -96,6 +97,7 @@ export async function GET(request) {
           level: 0,
         });
         await user.save();
+        await notifyNewUser(user);
       }
     }
     // SUPER_ADMIN_EMAIL: اولین ورودِ گوگلیِ همین ایمیل، تا وقتی فروشگاه ادمین ندارد، ادمینِ اصلی می‌شود

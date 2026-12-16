@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import connectToDB from "base/configs/db";
 import "base/models/registerModels";
 import ContactMessage from "base/models/ContactMessage";
+import { emailAdmin } from "base/services/notificationService";
 import { verifyToken } from "base/utils/auth";
 
 export const runtime = "nodejs";
@@ -60,6 +61,17 @@ export async function POST(req) {
         : "",
       status: "new",
       user: userId || undefined,
+    });
+    await emailAdmin({
+      title: "پیام جدید از فرم تماس",
+      emoji: "✉️",
+      text: message,
+      rows: [
+        { label: "نام", value: `${firstName} ${lastName}` },
+        { label: "تلفن", value: phone },
+        { label: "ایمیل", value: email },
+      ],
+      path: "/p-admin/support?tab=messages",
     });
 
     return NextResponse.json({ ok: true });

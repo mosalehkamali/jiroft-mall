@@ -13,6 +13,8 @@ import storeConfig from "base/store.config";
 
 import Notification, { NOTIFICATION_TYPES } from "base/models/Notification";
 import { isFeatureEnabled } from "@/lib/features";
+import { sendAdminNoticeEmail } from "@/lib/emailService";
+import { getUserFullName } from "base/utils/userName";
 
 /** نگاشت نوع → بخش سایدبار (برای بَج‌ها) */
 export const SECTION_BY_TYPE = {
@@ -43,15 +45,79 @@ async function safeCreate(doc, dedupeFilter = null) {
   }
 }
 
-/** سفارش جدید ثبت شد */
-export async function notifyNewOrder(order) {
+/**
+ * همان خبر به ایمیلِ مدیر. بعد از ارسالِ پاسخ (after) تا مشتری منتظر SMTP نماند؛
+ * بیرون از یک request (اسکریپت، تست) همان‌جا اجرا می‌شود. هرگز خطا نمی‌دهد.
+ */
+export async function emailAdmin(notice) {
+  const send = () =>
+    sendAdminNoticeEmail(notice).catch((err) => console.warn("[notificationService] خطا در ایمیل مدیر:", err?.message));
+  try {
+    const { after } = await import("next/server");
+    after(send);
+  } catch {
+    await send();
+  }
+}
+
+/**
+ * سفارش جدید ثبت شد — یک اعلان برای هر سفارش (شناسه‌ی سفارش = شناسه‌ی اعلان).
+ *
+ * awaitingPayment: سفارشِ درگاه/رزپرداخت همان لحظه‌ی ثبت خبر داده می‌شود، وگرنه
+ * سفارشی که مشتری پرداختش را کامل نکند هیچ‌وقت دیده نمی‌شود. ایمیلِ مدیر فقط
+ * اینجا می‌رود؛ بقیه‌ی سفارش‌ها (و همین سفارش بعد از پرداخت) ایمیلِ کاملِ فاکتور
+ * را از sendOrderConfirmationEmail می‌گیرند.
+ */
+export async function notifyNewOrder(order, { awaitingPayment = false } = {}) {
   if (!order?._id) return;
-  await safeCreate({
-    type: "new_order",
-    message: `سفارش جدید به مبلغ ${Number(order.totalPrice || 0).toLocaleString("fa-IR")} ${storeConfig.commerce.currency.label} ثبت شد`,
-    order: order._id,
-    actor: order.user || null,
-    link: `/p-admin/admin-orders/${order._id}`,
+  const amount = `${Number(order.totalPrice || 0).toLocaleString("fa-IR")} ${storeConfig.commerce.currency.label}`;
+  const link = `/p-admin/admin-orders/${order._id}`;
+  await safeCreate(
+    {
+      _id: order._id,
+      type: "new_order",
+      message: `سفارش جدید به مبلغ ${amount} ثبت شد${awaitingPayment ? " و در انتظار پرداخت است" : ""}`,
+      order: order._id,
+      actor: order.user?._id || order.user || null,
+      link,
+    },
+    { _id: order._id },
+  );
+  if (awaitingPayment) {
+    const to = order.address?.snapshot;
+    await emailAdmin({
+      title: `سفارش جدید (در انتظار پرداخت) — ${order.trackingCode}`,
+      emoji: "🛒",
+      text: "یک سفارش ثبت شد ولی هنوز پرداخت نشده است. تا پیامِ تأیید پرداخت نیامده، ارسالش نکنید.",
+      rows: [
+        { label: "کد سفارش", value: order.trackingCode },
+        { label: "مبلغ", value: amount },
+        { label: "گیرنده", value: to?.fullName },
+        { label: "تلفن", value: to?.phone },
+      ],
+      path: link,
+    });
+  }
+}
+
+/** کاربر جدید ثبت‌نام کرد (شماره تلفن یا گوگل) */
+export async function notifyNewUser(user) {
+  if (!user?._id) return;
+  const name = getUserFullName(user, "بدون نام");
+  const link = `/p-admin/users/${user._id}`;
+  await safeCreate(
+    { _id: user._id, type: "new_user", message: `کاربر جدید ثبت‌نام کرد: ${name}`, actor: user._id, link },
+    { _id: user._id },
+  );
+  await emailAdmin({
+    title: "کاربر جدید ثبت‌نام کرد",
+    emoji: "👤",
+    rows: [
+      { label: "نام", value: name },
+      { label: "تلفن", value: user.phone },
+      { label: "ایمیل", value: user.email },
+    ],
+    path: link,
   });
 }
 
@@ -91,17 +157,29 @@ export async function notifyNewPayment(order, payment = null, { confirmed = true
 
 
 /** تیکت پشتیبانی جدید یا پاسخ کاربر روی تیکت — نیاز به رسیدگی ادمین */
-export async function notifyNewTicket(ticket, { reply = false } = {}) {
+export async function notifyNewTicket(ticket, { reply = false, body = "" } = {}) {
   if (!isFeatureEnabled("tickets") || !ticket?._id) return;
   const subject = String(ticket.subject || "").slice(0, 80);
+  const message = reply
+    ? `پاسخ جدید روی تیکت «${subject}»`
+    : `تیکت پشتیبانی جدید: «${subject}»`;
+  const link = `/p-admin/support/tickets/${ticket._id}`;
   await safeCreate({
     type: "new_ticket",
-    message: reply
-      ? `پاسخ جدید روی تیکت «${subject}»`
-      : `تیکت پشتیبانی جدید: «${subject}»`,
+    message,
     ticket: ticket._id,
     actor: ticket.user?._id || ticket.user || null,
-    link: `/p-admin/support/tickets/${ticket._id}`,
+    link,
+  });
+  await emailAdmin({
+    title: message,
+    emoji: "💬",
+    text: body,
+    rows: [
+      { label: "نام", value: ticket.guest?.name },
+      { label: "تلفن", value: ticket.guest?.phone },
+    ],
+    path: link,
   });
 }
 
@@ -115,20 +193,23 @@ export async function notifyNewComment(comment, { productName = "", reply = fals
   if (!isFeatureEnabled("reviews") || !comment?._id) return;
   const target = String(productName || "").trim().slice(0, 60);
   const on = target ? ` برای «${target}»` : "";
+  const message = reply
+    ? `پاسخ جدید روی یک نظر${on} ثبت شد و در انتظار بازبینی است`
+    : `نظر جدید${on} ثبت شد و در انتظار بازبینی است`;
+  const link = "/p-admin/support?tab=comments";
   await safeCreate(
     {
       // شناسه‌ی نظر، شناسه‌ی اعلان هم هست — همان الگوی notifyNewPayment:
       // ایندکس یکتای _id بدون migration، دو اعلان برای یک نظر را ناممکن می‌کند.
       _id: comment._id,
       type: "new_comment",
-      message: reply
-        ? `پاسخ جدید روی یک نظر${on} ثبت شد و در انتظار بازبینی است`
-        : `نظر جدید${on} ثبت شد و در انتظار بازبینی است`,
+      message,
       actor: comment.user || null,
-      link: "/p-admin/support?tab=comments",
+      link,
     },
     { _id: comment._id },
   );
+  await emailAdmin({ title: message, emoji: "⭐", text: comment.text || "", path: link });
 }
 
 /* ─────────────────────────  علامت‌گذاری خوانده‌شده  ───────────────────────── */

@@ -485,12 +485,10 @@ export async function sendOrderConfirmationEmail(order, customerEmail, installme
     );
   }
 
-  try {
-    await Promise.all(jobs);
-    console.log(`[emailService] Order emails sent for ${order.trackingCode}`);
-  } catch (err) {
-    // خطای ایمیل نباید سفارش را متوقف کند
-    console.error('[emailService] Failed to send email:', err);
+  // خطای ایمیل نباید سفارش را متوقف کند؛ allSettled تا آدرسِ خرابِ مشتری
+  // ایمیلِ ادمین را نیمه‌کاره رها نکند
+  for (const result of await Promise.allSettled(jobs)) {
+    if (result.status === 'rejected') console.error('[emailService] Failed to send email:', result.reason);
   }
 }
 
@@ -550,6 +548,22 @@ function buildSimpleNoticeHtml({ title, emoji, greeting, rows = [], note, ctaPat
   </table>
 </body>
 </html>`.trim();
+}
+
+/**
+ * خبرِ یک رویداد (سفارش، کاربر، تیکت، نظر…) به ایمیلِ مدیر — ADMIN_EMAIL.
+ * ورودی متنِ خام است و اینجا escape می‌شود؛ ردیف‌های خالی حذف می‌شوند.
+ */
+export async function sendAdminNoticeEmail({ title, emoji = '🔔', text = '', rows = [], path = '/p-admin' }) {
+  const html = buildSimpleNoticeHtml({
+    title,
+    emoji,
+    greeting: escapeHtml(text).replace(/\n/g, '<br>'),
+    rows: rows.filter((r) => r.value).map((r) => ({ label: r.label, value: escapeHtml(r.value) })),
+    ctaPath: path,
+    ctaLabel: 'مشاهده در پنل مدیریت',
+  });
+  await sendSingle(process.env.ADMIN_EMAIL, `[${storeConfig.brand.name}] ${title}`, html);
 }
 
 async function sendSingle(to, subject, html) {

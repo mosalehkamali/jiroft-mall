@@ -12,6 +12,7 @@ import mongoose from "mongoose";
  *  - new_payment         → پرداخت جدیدی برای یک سفارش ثبت یا تأیید شد
  *  - new_ticket          → تیکت پشتیبانی جدید یا پاسخ کاربر روی تیکت
  *  - new_comment         → نظر/دیدگاه جدید کاربر (در صف بازبینی)
+ *  - new_user            → کاربر جدید ثبت‌نام کرد
  */
 
 export const NOTIFICATION_TYPES = [
@@ -19,6 +20,7 @@ export const NOTIFICATION_TYPES = [
   "new_payment",
   "new_ticket",
   "new_comment",
+  "new_user",
 ];
 
 const NotificationSchema = new mongoose.Schema(

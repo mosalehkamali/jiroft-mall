@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import connectToDB from 'base/configs/db';
 import User from 'base/models/User';
+import { notifyNewUser } from 'base/services/notificationService';
 import { hasher, tokenGenrator, generateRefreshToken, validatePhone } from 'base/utils/auth';
 
 export async function POST(request) {
@@ -49,6 +50,7 @@ export async function POST(request) {
     });
 
     await newUser.save();
+    await notifyNewUser(newUser);
 
     // ۵. تولید توکن‌های داخلی سیستم
     const accessToken = tokenGenrator({ userId: newUser._id, phone: newUser.phone, role: newUser.role });

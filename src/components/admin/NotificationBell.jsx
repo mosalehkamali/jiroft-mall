@@ -9,6 +9,7 @@ import {
   BadgeDollarSign,
   LifeBuoy,
   MessageSquare,
+  UserPlus,
   CheckCheck,
   Inbox,
 } from "lucide-react";
@@ -35,6 +36,11 @@ const TYPE_CONFIG = {
     Icon: MessageSquare,
     color: "#8b5cf6",
     label: "نظر جدید",
+  },
+  new_user: {
+    Icon: UserPlus,
+    color: "#f59e0b",
+    label: "کاربر جدید",
   },
 };
 
