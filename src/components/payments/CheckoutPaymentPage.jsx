@@ -30,7 +30,7 @@ import InstallmentPage from '@/components/payments/InstallmentPage';
 
 import { useCart } from '@/hooks/useCart';
 import { getCart, clearCart } from '@/lib/cart';
-import { getPendingCheckout, clearPendingCheckout } from '@/lib/pendingCheckout';
+import { getPendingCheckout, clearPendingCheckout, getPendingRozOrder, setPendingRozOrder } from '@/lib/pendingCheckout';
 import { getProfile, editProfile } from '@/hooks/useProfile';
 
 // آیتم‌های خام سبد (localStorage) — همان شکلی که سرور برای محاسبه قیمت می‌پذیرد
@@ -76,7 +76,8 @@ const CheckoutPaymentPage = () => {
   const [email,        setEmail]        = useState('');
   const [rulesChecked, setRulesChecked] = useState(false);
   const [nationalCode, setNationalCode] = useState('');
-  const [rozOrderId,   setRozOrderId]   = useState(null);
+  const [rozOrderId,   setRozOrderState] = useState(null);
+  const setRozOrderId = (id) => { setRozOrderState(id); setPendingRozOrder(id); };
   const [otp,          setOtp]          = useState('');
   const walletAmount = Number(checkout?.walletAmount || 0);
   const payable = Math.max(0, totalPrice - walletAmount);
@@ -94,6 +95,8 @@ const CheckoutPaymentPage = () => {
 
     setCheckout(pending);
     setCheckoutReady(true);
+    const waitingRozOrder = getPendingRozOrder();
+    setRozOrderState(waitingRozOrder);
 
     // بازگشت از درگاه بدونِ پرداختِ موفق — سبد دست‌نخورده است و می‌شود دوباره پرداخت کرد
     const gatewayResult = new URLSearchParams(window.location.search).get('payment');
@@ -108,7 +111,8 @@ const CheckoutPaymentPage = () => {
     }
 
     // موجودیِ لحظه‌ایِ اقلام، پیش از هر پرداختی (کارت‌به‌کارت یا درگاه)
-    fetch('/api/checkout/stock-check', {
+    // (نه وقتی سفارشِ منتظرِ کد هست: موجودی را خودِ همان سفارش نگه داشته است)
+    if (!waitingRozOrder) fetch('/api/checkout/stock-check', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -291,7 +295,7 @@ const CheckoutPaymentPage = () => {
       window.location.replace(`/p-user/orders/success/${encodeURIComponent(data.trackingCode)}?paid=rozpardakht`);
     } catch (error) {
       toast.error(error.message, { autoClose: error.status === 409 || error.status === 502 ? false : 5000 });
-      if (error.status === 409) setRozOrderId(null); // سفارش لغو شد؛ از اول یا با روش دیگر
+      if (error.status === 409 || error.status === 404) setRozOrderId(null); // سفارش لغو شد؛ از اول یا با روش دیگر
       setSubmitLoading(false);
     }
   };
@@ -302,7 +306,7 @@ const CheckoutPaymentPage = () => {
       toast.success((await rozCall({ action: 'resend' })).message);
     } catch (error) {
       toast.error(error.message);
-      if (error.status === 409) setRozOrderId(null);
+      if (error.status === 409 || error.status === 404) setRozOrderId(null);
     } finally {
       setSubmitLoading(false);
     }
@@ -417,7 +421,7 @@ const CheckoutPaymentPage = () => {
   if (isRoz) {
     return (
       <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-        {!rozOrderId && backLink}
+        {backLink}
         <div className="flex flex-col md:flex-row md:flex-row-reverse">
           <div className="md:w-1/3 md:sticky md:top-0 md:h-screen md:overflow-y-auto">
             <OrderSummary order={pseudoOrder} />
@@ -460,6 +464,7 @@ const CheckoutPaymentPage = () => {
                   <label className="block text-sm font-bold text-slate-700" htmlFor="roz-otp">کد تأیید</label>
                   <input
                     id="roz-otp"
+                    autoFocus // روی موبایل زیرِ خلاصه‌ی سفارش است؛ فوکوس آن را به دید می‌آورد
                     dir="ltr"
                     inputMode="numeric"
                     autoComplete="one-time-code"

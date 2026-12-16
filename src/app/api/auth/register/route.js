@@ -65,12 +65,13 @@ export async function POST(request) {
       { status: 201 }
     );
 
-    // توکن دسترسی کوتاه‌مدت (۵ دقیقه)
+    // ۱۵ روز، مثل login و گوگل: هیچ مسیری توکن را تمدید نمی‌کند و عمرِ کوتاه،
+    // مشتریِ تازه را وسطِ پرداخت بیرون می‌انداخت
     response.cookies.set('accessToken', accessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 5 * 60, 
+      maxAge: 15 * 24 * 60 * 60,
     });
 
     // توکن نوسازی بلندمدت (۱۵ روز)
