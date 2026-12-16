@@ -1605,7 +1605,8 @@ Rules that are load-bearing:
   notification and the Mahak invoice happen in `confirmOrderPaid`, not at checkout. The cart is cleared only on the
   success page (`?paid=online`), so a failed payment returns to a full cart.
 - **Abandoned orders expire after 30 min** (`expireUnpaidOnlineOrders`: cancel, release stock and used products).
-  It runs at checkout, at the payment page's stock check and in the hourly cron. **An expired order is never
+  It runs at checkout, at the payment page's stock check, in the cron and every 5 minutes inside the
+  server process (`src/lib/unpaidOrderTimer.js`, started by `src/instrumentation.js`; the live host, Chabokan, runs no crons). **An expired order is never
   verified** even if the customer paid at the last second — the gateway refunds unverified transactions.
 - **The callback answers with a self-navigating page, not a 302.** The auth cookies are `SameSite=strict` and
   this request comes from zarinpal.com, so a redirect chain reached `/p-user/*` without them and the customer
