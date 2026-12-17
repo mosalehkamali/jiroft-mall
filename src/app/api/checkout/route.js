@@ -60,7 +60,7 @@ import { isFeatureEnabled } from "@/lib/features";
 import { InventoryError, releaseOrderStock, reserveOrderStock } from "base/services/inventory.service";
 import { checkMahakStock, shortageMessage } from "base/services/mahak/sync.service";
 import { expireUnpaidOnlineOrders, startOnlinePayment } from "base/services/onlinePayment.service";
-import { zarinpalConfigured } from "base/services/payments/zarinpal";
+import { zibalConfigured } from "base/services/payments/zibal";
 import { isValidNationalCode, normalizeNationalCode, rozpardakhtConfigured } from "base/services/payments/rozpardakht";
 import { startRozPayment } from "base/services/rozPayment.service";
 
@@ -168,6 +168,11 @@ async function sendConfirmationEmail(orderId, userId, installmentInfo = null) {
   }
 }
 
+export function GET() {
+  return NextResponse.json({ online: allowedPaymentMethods().includes("ONLINE") && zibalConfigured() },
+    { headers: { "Cache-Control": "no-store" } });
+}
+
 export async function POST(req) {
   try {
     await connectToDB();
@@ -216,7 +221,7 @@ export async function POST(req) {
     }
 
     if (paymentMethod === "ONLINE") {
-      if (!zarinpalConfigured()) return badRequest("پرداخت آنلاین در حال حاضر در دسترس نیست؛ از پرداخت بانکی استفاده کنید", 503);
+      if (!zibalConfigured()) return badRequest("پرداخت آنلاین در حال حاضر در دسترس نیست؛ از پرداخت بانکی استفاده کنید", 503);
       if (walletAmount > 0) return badRequest("پرداخت آنلاین همراه با کیف پول ممکن نیست");
     }
 
@@ -603,8 +608,8 @@ export async function POST(req) {
           order.payments.push(payment._id);
           await order.save();
         } else if (paymentMethod === "ONLINE") {
-          const buyer = await User.findById(user.userId).select("phone email").lean();
-          ({ url: paymentUrl, payment } = await startOnlinePayment(order, { mobile: buyer?.phone, email: buyer?.email }));
+          const buyer = await User.findById(user.userId).select("phone").lean();
+          ({ url: paymentUrl, payment } = await startOnlinePayment(order, { mobile: buyer?.phone }));
         } else if (paymentMethod === "ROZPARDAKHT") {
           payment = await startRozPayment(order, nationalCode);
         } else {

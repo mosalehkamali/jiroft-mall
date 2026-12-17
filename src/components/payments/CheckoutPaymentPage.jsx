@@ -13,7 +13,7 @@
  * POST /api/checkout ساخته می‌شود؛ همان‌جا پرداخت به سفارش متصل و سبد خالی می‌گردد.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
@@ -52,6 +52,8 @@ const prepareItemsForServer = () =>
     };
   });
 
+// Session storage is available only after hydration.
+const subscribe = () => () => {};
 const CheckoutPaymentPage = () => {
   const router = useRouter();
 
@@ -67,8 +69,8 @@ const CheckoutPaymentPage = () => {
     totalDiscount,
   } = useCart();
 
-  const [checkout,      setCheckout]      = useState(null);
-  const [checkoutReady, setCheckoutReady] = useState(false);
+  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const [checkout] = useState(getPendingCheckout);
   const [user,          setUser]          = useState(null);
   const [submitLoading, setSubmitLoading] = useState(false);
 
@@ -76,7 +78,7 @@ const CheckoutPaymentPage = () => {
   const [email,        setEmail]        = useState('');
   const [rulesChecked, setRulesChecked] = useState(false);
   const [nationalCode, setNationalCode] = useState('');
-  const [rozOrderId,   setRozOrderState] = useState(null);
+  const [rozOrderId,   setRozOrderState] = useState(getPendingRozOrder);
   const setRozOrderId = (id) => { setRozOrderState(id); setPendingRozOrder(id); };
   const [otp,          setOtp]          = useState('');
   const walletAmount = Number(checkout?.walletAmount || 0);
@@ -85,24 +87,20 @@ const CheckoutPaymentPage = () => {
 
   // ─── بارگذاری اطلاعات مرحله ثبت سفارش ───
   useEffect(() => {
-    const pending = getPendingCheckout();
-
-    if (!pending) {
+    if (!checkout) {
       toast.error('لطفاً ابتدا مراحل ثبت سفارش را تکمیل کنید');
       router.replace('/p-user/signOrder');
       return;
     }
 
-    setCheckout(pending);
-    setCheckoutReady(true);
-    const waitingRozOrder = getPendingRozOrder();
-    setRozOrderState(waitingRozOrder);
 
     // بازگشت از درگاه بدونِ پرداختِ موفق — سبد دست‌نخورده است و می‌شود دوباره پرداخت کرد
     const gatewayResult = new URLSearchParams(window.location.search).get('payment');
     if (gatewayResult) {
       toast.error(
-        gatewayResult === 'expired'
+        gatewayResult === 'error'
+          ? 'وضعیت پرداخت مشخص نیست. قبل از پرداخت مجدد، وضعیت سفارش را بررسی کنید و با پشتیبانی تماس بگیرید.'
+          : gatewayResult === 'expired'
           ? 'مهلت پرداخت این سفارش تمام شده بود؛ مبلغی کسر نشده یا ظرف چند ساعت به حسابتان برمی‌گردد. دوباره پرداخت کنید.'
           : 'پرداخت انجام نشد. اگر مبلغی از حسابتان کسر شده، ظرف چند ساعت برمی‌گردد. می‌توانید دوباره پرداخت کنید.',
         { autoClose: false },
@@ -112,7 +110,7 @@ const CheckoutPaymentPage = () => {
 
     // موجودیِ لحظه‌ایِ اقلام، پیش از هر پرداختی (کارت‌به‌کارت یا درگاه)
     // (نه وقتی سفارشِ منتظرِ کد هست: موجودی را خودِ همان سفارش نگه داشته است)
-    if (!waitingRozOrder) fetch('/api/checkout/stock-check', {
+    if (!rozOrderId) fetch('/api/checkout/stock-check', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -323,7 +321,7 @@ const CheckoutPaymentPage = () => {
   };
 
   // ─── Loading ───
-  if (!checkoutReady || isCartLoading) {
+  if (!hydrated || !checkout || isCartLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-4">
         <div className="w-12 h-12 border-4 border-[var(--color-primary)]/20 border-t-[var(--color-primary)] rounded-full animate-spin" />
@@ -511,7 +509,7 @@ const CheckoutPaymentPage = () => {
           {!fullyWalletPaid && !isOnline && <ReceiptUploader onFileChange={setReceiptUrls} />}
           {isOnline && (
             <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm leading-7 text-slate-700">
-              با زدن دکمه‌ی زیر به درگاه امن زرین‌پال منتقل می‌شوید. سفارش شما پس از پرداخت موفق ثبت نهایی می‌شود.
+              با زدن دکمه‌ی زیر به درگاه امن زیبال منتقل می‌شوید. سفارش شما پس از پرداخت موفق ثبت نهایی می‌شود.
             </p>
           )}
           {fullyWalletPaid && <p className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">مبلغ سفارش با اعتبار انتخاب‌شده پوشش داده می‌شود و نیازی به فیش بانکی نیست.</p>}

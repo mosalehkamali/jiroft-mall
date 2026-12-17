@@ -4,7 +4,7 @@ const paymentOptions = [
   {
     method: 'ONLINE',
     title: 'پرداخت آنلاین',
-    description: 'پرداخت امن از طریق درگاه بانکی',
+    description: 'پرداخت امن از طریق درگاه زیبال',
     icon: 'credit-card',
   },
   {

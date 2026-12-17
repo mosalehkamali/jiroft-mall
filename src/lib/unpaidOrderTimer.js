@@ -16,7 +16,7 @@ async function expireOnce() {
   await import("base/models/registerModels");
   const { expireUnpaidOnlineOrders } = await import("base/services/onlinePayment.service");
   await connectToDB();
-  return expireUnpaidOnlineOrders();
+  return expireUnpaidOnlineOrders({ recoverZibal: true });
 }
 
 /** @returns the interval, or null where the timer must not run */

@@ -34,7 +34,8 @@ section("آدرس سایت و کلیدهای ورود");
     if ((env[k] || "").length < 32) bad(`${k} باید یک رشته‌ی تصادفیِ حداقل ۳۲ کاراکتری باشد`);
   }
   if (env.AccessTokenPrivateKey && env.AccessTokenPrivateKey === env.RefreshTokenPrivateKey) bad("دو کلید ورود نباید یکسان باشند");
-  if (env.ZARINPAL_SANDBOX === "1") bad("ZARINPAL_SANDBOX=1 است: پرداخت‌ها بدون پول واقعی موفق می‌شوند — در production پاکش کنید");
+  if (env.ZIBAL_MERCHANT_ID?.trim().toLowerCase() === "zibal") bad("مرچنت آزمایشی زیبال برای فروشگاه واقعی مجاز نیست");
+  if (!env.ZIBAL_MERCHANT_ID?.trim()) bad("درگاه زیبال غیرفعال است. ZIBAL_MERCHANT_ID تنظیم نشده است", false);
   if (!failed) ok("کلیدها تنظیم شده‌اند");
 }
 

@@ -6,7 +6,7 @@
  * صفحه ثبت سفارش — اصلاح فیلدهای ارسالی سبد خرید برای پشتیبانی از محصولات دست دوم
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AppHeading from "@/components/modules/dashboard/AppHeading";
 import { FiShoppingCart } from "react-icons/fi";
@@ -32,6 +32,16 @@ import { useAddresses } from "@/hooks/useAddresses";
 
 const OrderPage = () => {
   const router = useRouter();
+  const [online, setOnline] = useState(false);
+  useEffect(() => {
+    if (!PAYMENT_METHODS.includes("ONLINE")) return;
+    const controller = new AbortController();
+    fetch("/api/checkout", { signal: controller.signal, cache: "no-store" })
+      .then((response) => response.json())
+      .then((data) => setOnline(data.online === true))
+      .catch(() => {}); // Keep offline methods available.
+    return () => controller.abort();
+  }, []);
 
   // کد تخفیف همین‌جا اعمال می‌شود و در storage تا پایان پرداخت فعال می‌ماند
   const {
@@ -117,7 +127,7 @@ const OrderPage = () => {
             )}
 
             <PaymentMethods
-              methods={PAYMENT_METHODS}
+              methods={PAYMENT_METHODS.filter((method) => online || method !== "ONLINE")}
               selectedMethod={selectedPaymentMethod}
               onSelectMethod={setSelectedPaymentMethod}
             />

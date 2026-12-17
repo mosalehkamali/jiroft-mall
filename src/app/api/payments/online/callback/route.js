@@ -1,12 +1,12 @@
 /**
- * GET|POST /api/payments/online/callback?orderId=…&Authority=…&Status=OK|NOK
+ * GET|POST /api/payments/online/callback?orderId=…&trackId=…&success=1|0
  *
- * Where ZarinPal sends the customer back. The payment is verified server to
+ * Where Zibal sends the customer back. The payment is verified server to
  * server (services/onlinePayment.service.js); the query string itself proves
  * nothing.
  *
  * The answer is a small page that navigates on by itself, not an HTTP
- * redirect: this request arrives from zarinpal.com, and the login cookies are
+ * redirect: this request arrives from zibal.ir, and the login cookies are
  * SameSite=strict, so a redirect chain would reach the account pages without
  * them and the customer would land on the login form. A navigation started by
  * our own page is same-site and carries the cookies.
@@ -23,9 +23,9 @@ async function handle(req) {
   try {
     await connectToDB();
     result = await handleGatewayReturn({
-      orderId: url.searchParams.get("orderId"),
-      authority: url.searchParams.get("Authority"),
-      status: url.searchParams.get("Status"),
+      orderId: url.searchParams.get("purchase") || url.searchParams.get("orderId"),
+      authority: url.searchParams.get("trackId"),
+      status: url.searchParams.get("success") === "1" ? "OK" : "NOK",
     });
   } catch (err) {
     console.error("[payments/online/callback]", err);

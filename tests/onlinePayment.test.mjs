@@ -1,8 +1,8 @@
 // node --test --test-timeout=180000 tests/onlinePayment.test.mjs
 //
-// Online payment end to end against a real replica set, with ZarinPal's REST
-// API replaced by a fake that follows its v4 contract (request → authority,
-// verify → 100 / 101 / error). Checks that only a verified payment marks an
+// Online payment end to end against a real replica set, with Zibal's REST
+// API replaced by a fake that follows its v1 contract (request → authority,
+// verify → 100 / 201 / error). Checks that only a verified payment marks an
 // order paid, that repeats are harmless, and that abandoned orders give their
 // stock back.
 import test, { before, after } from "node:test";
@@ -13,7 +13,7 @@ import { MongoMemoryReplSet } from "mongodb-memory-server";
 
 register("./productCreationHooks.mjs", import.meta.url); // aliases + next/* resolution
 
-process.env.ZARINPAL_MERCHANT_ID = "00000000-0000-0000-0000-000000000000";
+process.env.ZIBAL_MERCHANT_ID = "00000000-0000-0000-0000-000000000000";
 process.env.NEXT_PUBLIC_BASE_URL = "https://shop.test";
 
 const gateway = { requests: [], verifies: [], paid: new Set(), verified: new Set(), down: false };
@@ -21,22 +21,26 @@ globalThis.fetch = async (url, init) => {
   const body = JSON.parse(init.body);
   const json = (o) => new Response(JSON.stringify(o), { status: 200 });
   if (gateway.down) throw new TypeError("fetch failed");
-  assert.equal(body.merchant_id, process.env.ZARINPAL_MERCHANT_ID);
-  if (url.endsWith("/pg/v4/payment/request.json")) {
+  assert.equal(body.merchant, process.env.ZIBAL_MERCHANT_ID);
+  if (url === "https://gateway.zibal.ir/v1/request") {
     gateway.requests.push(body);
-    return json({ data: { code: 100, message: "Success", authority: `A${String(gateway.requests.length).padStart(35, "0")}` }, errors: [] });
+    return json({ result: 100, trackId: gateway.requests.length });
   }
-  if (url.endsWith("/pg/v4/payment/verify.json")) {
-    gateway.verifies.push(body);
-    if (!gateway.paid.has(body.authority)) return json({ data: [], errors: { code: -51, message: "Session is not paid" } });
-    if (gateway.verified.has(body.authority)) return json({ data: { code: 101, ref_id: 777 }, errors: [] });
-    gateway.verified.add(body.authority);
-    return json({ data: { code: 100, ref_id: 777, card_pan: "6037**1234" }, errors: [] });
+  if (url === "https://gateway.zibal.ir/v1/verify" || url === "https://gateway.zibal.ir/v1/inquiry") {
+    const id = String(body.trackId);
+    if (url.endsWith("/verify")) {
+      gateway.verifies.push(body);
+      if (!gateway.paid.has(id)) return json({ result: 202 });
+      if (gateway.verified.has(id)) return json({ result: 201 });
+      gateway.verified.add(id);
+    }
+    const { amount, orderId } = gateway.requests[body.trackId - 1];
+    return json({ result: 100, status: 1, refNumber: 777, amount, orderId });
   }
   return new Response("", { status: 404 });
 };
 
-let repl, Order, Payment, Product, svc, zarinpal, product;
+let repl, Order, Payment, Product, svc, zibal, product;
 
 before(async () => {
   repl = await MongoMemoryReplSet.create({ replSet: { count: 1 }, instanceOpts: [{ launchTimeout: 60000 }] });
@@ -47,7 +51,7 @@ before(async () => {
   Product = mongoose.model("Product");
   await Promise.all([Order.init(), Product.init()]);
   svc = await import("../services/onlinePayment.service.js");
-  zarinpal = await import("../services/payments/zarinpal.js");
+  zibal = await import("../services/payments/zibal.js");
   product = await Product.create({ name: "کفش", sku: "S1", basePrice: 1000, stock: 4 });
 });
 after(async () => {
@@ -76,9 +80,10 @@ test("start: amount goes to the gateway in Rial, the customer gets its StartPay 
   const { order, url, authority } = await checkout();
   const req = gateway.requests.at(-1);
   assert.equal(req.amount, 1500000);
-  assert.equal(req.callback_url, `https://shop.test/api/payments/online/callback?orderId=${order._id}`);
-  assert.equal(req.metadata.mobile, "09120000000");
-  assert.equal(url, `https://payment.zarinpal.com/pg/StartPay/${authority}`);
+  assert.equal(req.callbackUrl, `https://shop.test/api/payments/online/callback?purchase=${order._id}`);
+  assert.equal(req.orderId, String(order._id));
+  assert.equal(req.mobile, "09120000000");
+  assert.equal(url, `https://gateway.zibal.ir/start/${authority}`);
   assert.equal((await Order.findById(order._id).lean()).payments.length, 1);
 });
 
@@ -104,7 +109,7 @@ test("a real payment: verified with the same Rial amount, order paid and process
   gateway.paid.add(authority);
   const result = await svc.handleGatewayReturn({ orderId: order._id, authority, status: "OK" });
   assert.deepEqual(result, { status: "paid", trackingCode: order.trackingCode });
-  assert.equal(gateway.verifies.at(-1).amount, 3000000);
+  assert.equal(gateway.verifies.at(-1).trackId, Number(authority));
 
   const paid = await Order.findById(order._id).lean();
   assert.equal(paid.paymentStatus, "PAID");
@@ -146,16 +151,46 @@ test("a payment that comes back after its order expired is never verified", asyn
 test("gateway unreachable or not configured → a clear error, never a paid order", async () => {
   gateway.down = true;
   await assert.rejects(
-    zarinpal.requestPayment({ amountToman: 1000, callbackUrl: "https://shop.test/cb" }),
+    zibal.requestPayment({ amountToman: 1000, callbackUrl: "https://shop.test/cb" }),
     (err) => err.name === "GatewayError" && /درگاه/.test(err.message),
   );
-  const verified = await zarinpal.verifyPayment({ amountToman: 1000, authority: "A1" }).catch((e) => e);
+  const verified = await zibal.verifyPayment({ amountToman: 1000, authority: "1" }).catch((e) => e);
   assert.equal(verified.name, "GatewayError");
   gateway.down = false;
 
-  const id = process.env.ZARINPAL_MERCHANT_ID;
-  process.env.ZARINPAL_MERCHANT_ID = "";
-  assert.equal(zarinpal.zarinpalConfigured(), false);
-  await assert.rejects(zarinpal.requestPayment({ amountToman: 1000, callbackUrl: "x" }), /تنظیم نشده/);
-  process.env.ZARINPAL_MERCHANT_ID = id;
+  const id = process.env.ZIBAL_MERCHANT_ID;
+  process.env.ZIBAL_MERCHANT_ID = "";
+  assert.equal(zibal.zibalConfigured(), false);
+  await assert.rejects(zibal.requestPayment({ amountToman: 1000, callbackUrl: "x" }), /تنظیم نشده/);
+  process.env.ZIBAL_MERCHANT_ID = id;
+});
+
+test("amount mismatch cannot mark paid, repeated verify requires matching inquiry", async () => {
+  const { order, authority } = await checkout();
+  gateway.paid.add(authority);
+  const req = gateway.requests.at(-1);
+  const callback = () => svc.handleGatewayReturn({ orderId: order._id, authority, status: "OK" });
+  req.amount++;
+  await assert.rejects(callback(), /زیبال/);
+  assert.equal((await Order.findById(order._id)).paymentStatus, "UNPAID");
+  req.amount--;
+  req.orderId = "another";
+  await assert.rejects(callback(), /زیبال/);
+  req.orderId = String(order._id);
+  assert.equal((await callback()).status, "paid");
+});
+
+test("a lost verification response is recovered before expiry releases stock", async () => {
+  const { order, authority } = await checkout();
+  gateway.paid.add(authority);
+  gateway.verified.add(authority);
+  gateway.down = true;
+  await assert.rejects(svc.handleGatewayReturn({ orderId: order._id, authority, status: "OK" }));
+  gateway.down = false;
+  const old = new Date(Date.now() - 3600000);
+  await Order.collection.updateOne({ _id: order._id }, { $set: { createdAt: old } });
+  await Payment.updateOne({ order: order._id }, { $set: { "meta.verifyAttemptedAt": old } });
+  assert.equal(await svc.expireUnpaidOnlineOrders(), 0);
+  assert.equal(await svc.expireUnpaidOnlineOrders({ recoverZibal: true }), 0);
+  assert.equal((await Order.findById(order._id)).paymentStatus, "PAID");
 });

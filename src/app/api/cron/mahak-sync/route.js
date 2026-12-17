@@ -21,7 +21,7 @@ export async function GET(req) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   await connectToDB();
-  const expiredOnlineOrders = await expireUnpaidOnlineOrders(); // their stock goes back before the recount
+  const expiredOnlineOrders = await expireUnpaidOnlineOrders({ recoverZibal: true }); // their stock goes back before the recount
   const sync = await runMahakSync({ budgetMs: 40000 });
   if (sync.changed) revalidateContent(["products", "navbar", "categories"]);
   const invoices = await retryMahakInvoices();
