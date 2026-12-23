@@ -1,6 +1,6 @@
 // Custom next/image loader — جایگزینِ cloudinaryLoader.js
 // تصاویر را از طریق ترنسفورم‌های URL-based ImageKit بهینه می‌کند
-// (فرمتِ AVIF + ریسایز بر اساس سایز دستگاه)، دقیقاً هم‌ارزِ منطقِ قبلیِ Cloudinary.
+// (f-auto/q-auto + ریسایز بر اساس سایز دستگاه)، دقیقاً هم‌ارزِ منطقِ قبلیِ Cloudinary.
 //
 // نکته: این تابع علاوه‌بر آدرس‌های تازه‌آپلودشده روی ImageKit (که با
 // NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT شروع می‌شوند)، همچنین آدرس‌های قدیمیِ
@@ -29,10 +29,7 @@ export default function imagekitLoader({ src, width, quality }) {
 
   // ── حالت ۱: آدرس روی ImageKit (بعد از مهاجرت) ──
   if (IMAGEKIT_ENDPOINT && src.startsWith(IMAGEKIT_ENDPOINT)) {
-    // f-avif و نه f-auto: ImageKit با f-auto حتی به مرورگرِ AVIF‌دار هم WebP می‌داد (حدودِ ۱٫۵ برابرِ حجم).
-    // q-50 در AVIF به چشم مثلِ ۸۰ است با نصفِ حجم؛ با ۸۰ نسخه‌ی نمایش از خودِ فایلِ اصلی سنگین‌تر می‌شد.
-    // بهایش: مرورگرهای خیلی قدیمیِ بدونِ AVIF این تصاویر را نمی‌بینند.
-    const params = [`w-${width}`, `q-${quality || 50}`, "f-avif"].join(",");
+    const params = [`w-${width}`, `q-${q === "auto" ? 80 : q}`, "f-auto"].join(",");
     // ImageKit پارامترهای ترنسفورم را به‌صورت tr:param1,param2 در URL می‌پذیرد
     const hasQuery = src.includes("?");
     const sep = hasQuery ? "&" : "?";

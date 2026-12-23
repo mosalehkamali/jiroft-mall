@@ -230,8 +230,9 @@ test("هیچ بلوکی زیرِ تصویر رنگِ توپُر نمی‌گذا�
 test("لودرِ ImageKit شفافیت را صاف نمی‌کند", async () => {
   // خروجیِ لودر به متغیّرِ محیطی وابسته است، پس خودِ قاعده‌ی ساختِ پارامترها سنجیده می‌شود.
   const src = await readFile(new URL("../src/lib/imagekitLoader.js", import.meta.url), "utf8");
-  // AVIF آلفا دارد (سنجیده‌شده روی یک PNG شفاف: خروجیِ f-avif پرچمِ آلفا دارد).
-  assert.match(src, /"f-avif"/);
+  // f-auto برای مرورگرهای امروزی WebP/AVIF می‌دهد که آلفا دارند (سنجیده‌شده روی
+  // یک PNG شفاف: خروجیِ WebP پرچمِ آلفا دارد و گوشه‌هایش alpha=0 است).
+  assert.match(src, /"f-auto"/);
   // bg-… پارامترِ ImageKit است و ناحیه‌ی شفاف را با رنگ پر می‌کند؛ هرگز ساخته نشود.
   assert.doesNotMatch(src, /`bg-/);
   assert.doesNotMatch(src, /"bg-/);
