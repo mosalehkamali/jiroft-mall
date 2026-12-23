@@ -6,10 +6,11 @@
  */
 const PRODUCT_IMAGE_FOLDER = /^products?(\/|$)/;
 
-// Encoding cost grows with the pixel count: a 24MP photo took ~900MB of RAM and 13s at full
-// size, ~200MB and 0.5s with these. The storefront never asks for more than 1920px wide.
-const MAX_SIDE = 2560;
-const AVIF_OPTIONS = { quality: 60, effort: 2 };
+// Tuned on real photos: products on white end up around 15-30KB, a busy 766KB photo at 28KB.
+// The product page shows at most 600px wide, so 1400px still leaves room for the zoom viewer.
+// The cap also protects the host: a 24MP photo at full size took ~900MB of RAM to encode.
+const MAX_SIDE = 1400;
+const AVIF_OPTIONS = { quality: 40, effort: 4, chromaSubsampling: "4:2:0" };
 const MAX_INPUT_PIXELS = 100_000_000;
 
 export const isProductImageFolder = (folder) => typeof folder === "string" && PRODUCT_IMAGE_FOLDER.test(folder);

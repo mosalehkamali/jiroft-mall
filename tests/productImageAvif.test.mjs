@@ -55,7 +55,7 @@ test("transparency survives, phone rotation is applied, huge photos are capped",
   assert.deepEqual([phone.width, phone.height], [40, 60]);
 
   const big = await sharp((await send(await picture(3000, 1500).jpeg().toBuffer(), "a.jpg", "image/jpeg", "product")).sent.file).metadata();
-  assert.deepEqual([big.width, big.height], [2560, 1280]);
+  assert.deepEqual([big.width, big.height], [1400, 700]);
 });
 
 test("SVG, AVIF and every other folder are stored untouched", async () => {
