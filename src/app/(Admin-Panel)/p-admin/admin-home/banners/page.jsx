@@ -138,7 +138,7 @@ export default function AdminBannersPage() {
         </div>
         {getActiveForPosition('strip') && (
           <div className="mt-2 h-12 rounded-xl overflow-hidden border border-gray-100">
-            <StripBannerRenderer banner={getActiveForPosition('strip')} />
+            <StripBannerRenderer banner={getActiveForPosition('strip')} preview />
           </div>
         )}
       </div>
@@ -187,7 +187,7 @@ export default function AdminBannersPage() {
                       {/* mini preview */}
                       <div className={`flex-shrink-0 rounded-lg overflow-hidden bg-gray-100 border border-gray-100 ${pos.key === 'strip' ? 'h-8 w-32' : 'h-14 w-24'}`}>
                         {pos.key === 'strip' ? (
-                          <StripBannerRenderer banner={b} />
+                          <StripBannerRenderer banner={b} preview />
                         ) : (
                           <BannerRenderer banner={b} preview />
                         )}

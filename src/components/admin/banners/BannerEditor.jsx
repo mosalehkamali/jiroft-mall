@@ -94,7 +94,13 @@ const TEMPLATES = [
       accent: "#7a5538",
     },
   },
-  // ── تمپلیت جدید؟ فقط یه آبجکت اینجا اضافه کن ──
+  {
+    key: "image-only",
+    label: "فقط تصویر",
+    emoji: "🖼️",
+    desc: "عکس پس‌زمینه و لینک، بدون متن یا افکت",
+    defaultColors: {},
+  },
 ];
 
 const COLOR_FIELDS = [
@@ -107,7 +113,7 @@ const COLOR_FIELDS = [
 ];
 
 const defaultForm = {
-  title: "", subtitle: "", badge: "", ctaText: "", link: "/",
+  title: "", subtitle: "", badge: "", ctaText: "", link: "",
   template: "flame", colors: TEMPLATES[0].defaultColors,
   images: {}, imagePids: {},
   isActive: true, order: 0,
@@ -234,8 +240,10 @@ export default function BannerEditor({ banner, position, onClose, onSave }) {
 
   const selectedTemplate = TEMPLATES.find(t => t.key === form.template) || TEMPLATES[0];
   const imageSlots = getSlotsForTemplate(form.template);
+  const imageOnly = form.template === "image-only";
 
   const handleTemplateSelect = (tpl) => {
+    setActiveTab("content");
     setForm(prev => ({ ...prev, template: tpl.key, colors: { ...tpl.defaultColors } }));
     setStep(2);
   };
@@ -259,7 +267,7 @@ export default function BannerEditor({ banner, position, onClose, onSave }) {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const payload = { ...form, position };
+      const payload = { ...form, position, link: form.link.trim() };
       const url = isEdit ? `/api/banners/${banner._id}` : "/api/banners";
       const method = isEdit ? "PUT" : "POST";
       const res = await fetch(url, {
@@ -316,7 +324,7 @@ export default function BannerEditor({ banner, position, onClose, onSave }) {
           </h1>
           <p style={{ margin: 0, fontSize: "0.8rem", color: "#888" }}>موقعیت: {position}</p>
         </div>
-        {step === 2 && !isEdit && (
+        {step === 2 && (
           <button onClick={() => setStep(1)} style={{ marginRight: "auto", background: "#f0f0f0", border: "none", borderRadius: "8px", padding: "6px 14px", cursor: "pointer", fontFamily: "inherit", fontSize: "0.82rem", fontWeight: 600 }}>
             تغییر تمپلیت
           </button>
@@ -359,7 +367,7 @@ export default function BannerEditor({ banner, position, onClose, onSave }) {
               </div>
               <div style={{ borderRadius: "10px", overflow: "hidden", border: "1px solid #eee" }}>
                 {isStrip
-                  ? <div style={{ height: "64px" }}><StripBannerRenderer banner={previewBanner} /></div>
+                  ? <div style={{ height: "64px" }}><StripBannerRenderer banner={previewBanner} preview /></div>
                   : <div style={{ height: "260px" }}><BannerRenderer banner={previewBanner} preview /></div>
                 }
               </div>
@@ -370,10 +378,10 @@ export default function BannerEditor({ banner, position, onClose, onSave }) {
           {/* فرم */}
           <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
             <div className="editor-card" style={{ padding: "12px" }}>
-              <div style={{ display: "flex", gap: "8px", marginBottom: "16px" }}>
+              {!imageOnly && <div style={{ display: "flex", gap: "8px", marginBottom: "16px" }}>
                 <button className={`tab-btn ${activeTab === "content" ? "active" : ""}`} onClick={() => setActiveTab("content")}>محتوا</button>
                 <button className={`tab-btn ${activeTab === "colors" ? "active" : ""}`} onClick={() => setActiveTab("colors")}>رنگ‌ها</button>
-              </div>
+              </div>}
 
               {activeTab === "content" && (
                 <div>
@@ -391,14 +399,17 @@ export default function BannerEditor({ banner, position, onClose, onSave }) {
                   ))}
 
                   {/* ── فیلدهای متنی ── */}
-                  <div className="slots-divider">متن‌ها</div>
-                  {[
+                  {!imageOnly && <div className="slots-divider">متن‌ها</div>}
+                  {(imageOnly ? [
+                    { key: "link", label: "لینک مقصد (اختیاری)" },
+                    { key: "title", label: "متن جایگزین تصویر (اختیاری)" },
+                  ] : [
                     { key: "badge",   label: "بج / برچسب" },
                     { key: "title",   label: "عنوان اصلی" },
                     { key: "subtitle",label: "زیرعنوان" },
                     { key: "ctaText", label: "متن دکمه (CTA)" },
                     { key: "link",    label: "لینک مقصد" },
-                  ].map(field => (
+                  ]).map(field => (
                     <div key={field.key} className="form-group">
                       <label className="form-label">{field.label}</label>
                       <input className="form-input" value={form[field.key] || ""} onChange={e => handleField(field.key, e.target.value)} placeholder={field.label} dir="auto" />
@@ -448,7 +459,7 @@ export default function BannerEditor({ banner, position, onClose, onSave }) {
               )}
             </div>
 
-            <button className="save-btn" disabled={saving} onClick={handleSave}>
+            <button className="save-btn" disabled={saving || (imageOnly && !form.images?.imageUrl)} onClick={handleSave}>
               {saving ? "در حال ذخیره..." : isEdit ? "ذخیره تغییرات" : "ساخت بنر"}
             </button>
           </div>

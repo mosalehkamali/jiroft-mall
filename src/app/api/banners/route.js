@@ -40,11 +40,15 @@ export async function POST(req) {
       return NextResponse.json({ success: false, error: "موقعیت و تمپلیت الزامی است" }, { status: 400 });
     }
 
+    if (template === "image-only" && !images?.imageUrl) {
+      return NextResponse.json({ success: false, error: "تصویر بنر الزامی است" }, { status: 400 });
+    }
+
     const banner = await Banner.create({
       position, template,
       title: title || "", subtitle: subtitle || "",
       badge: badge || "", ctaText: ctaText || "",
-      link: link || "/",
+      link: link || (template === "image-only" ? "" : "/"),
       images:    images    || {},
       imagePids: imagePids || {},
       colors:    colors    || {},

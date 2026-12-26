@@ -33,6 +33,9 @@ export async function PUT(req, { params }) {
   try {
     await connectToDB();
     const body = await req.json();
+    if (body.template === "image-only" && !body.images?.imageUrl) {
+      return NextResponse.json({ success: false, error: "تصویر بنر الزامی است" }, { status: 400 });
+    }
     const param = await params
     const banner = await Banner.findByIdAndUpdate(
       param.id,

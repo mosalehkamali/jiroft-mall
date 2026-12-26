@@ -12,6 +12,14 @@
  */
 
 export const TEMPLATE_IMAGE_SLOTS = {
+  "image-only": [
+    {
+      key: "imageUrl",
+      label: "تصویر پس‌زمینه",
+      hint: "عکس کل بنر را می‌پوشاند. برای جلوگیری از برش، نوشته‌های مهم را نزدیک مرکز عکس قرار دهید.",
+      required: true,
+    },
+  ],
   // ─── تمپلیت‌های یک عکسه ─────────────────────────────────
   flame: [
     { key: "imageUrl", label: "تصویر محصول / مدل", hint: "سمت چپ بنر نمایش داده می‌شود", required: false },

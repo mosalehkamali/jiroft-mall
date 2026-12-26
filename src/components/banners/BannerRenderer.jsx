@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ImageOnlyBanner from "./ImageOnlyBanner";
 
 /**
  * BannerRenderer
@@ -9,6 +10,9 @@ import Link from "next/link";
 
 export default function BannerRenderer({ banner, preview = false }) {
   if (!banner) return null;
+  if (banner.template === "image-only") {
+    return <ImageOnlyBanner banner={banner} preview={preview} />;
+  }
 
   // images از MongoDB ممکنه Map باشه یا plain object — هر دو رو handle کن
   const imgs =

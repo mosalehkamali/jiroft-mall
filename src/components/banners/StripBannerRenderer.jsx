@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import ImageOnlyBanner from "./ImageOnlyBanner";
 
 /**
  * StripBannerRenderer
  * رندر بنر نواری (strip) - برای نوار باریک زیر بنرها
  */
-export default function StripBannerRenderer({ banner }) {
+export default function StripBannerRenderer({ banner, preview = false }) {
   if (!banner) return null;
+  if (banner.template === "image-only") {
+    return <ImageOnlyBanner banner={banner} preview={preview} />;
+  }
   const c = banner.colors || {};
 
   const baseStyle = {
@@ -310,4 +314,3 @@ function SymmetricStrip({ banner, style, onClick, c }) {
     </div>
   );
 }
- 
