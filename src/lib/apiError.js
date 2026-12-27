@@ -49,6 +49,7 @@ const FIELD_LABELS = {
   variants: "واریانت‌ها",
   images: "تصاویر",
   targetAudience: "مخاطب هدف",
+  hiddenAudiences: "نمایش در صفحه‌های مخاطب",
 };
 
 function labelFor(field) {

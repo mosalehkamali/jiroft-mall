@@ -689,7 +689,9 @@ products show under men and women). With a published brochure the page renders i
 audience's products with the `/products` components, and `ProductListClient`'s `listingFilter` keeps the deferred
 pages inside the audience. `models/AudiencePage.js` stores only the brochure, keyed by the fixed slug and created
 on the first editor open (`brochureRouteHandlers` takes a `find` for that). Admin: «صفحات مخاطب» tab in
-`/p-admin/admin-pages` (`audiencePages.edit`). Navbar: every audience tab starts with «مشاهده همه محصولات …»
+`/p-admin/admin-pages` (`audiencePages.edit`). `Category.hiddenAudiences` (category form, «نمایش در صفحه‌های مخاطب»)
+keeps a category **and its descendants** off the chosen audience pages; `getProductListingPage` applies it only when
+the audience is the sole scope, so `/[category]?targetAudience=…`, `/products` and search are untouched. Navbar: every audience tab starts with «مشاهده همه محصولات …»
 → `audiencePagePath()`. All of it belongs to `features.targetAudience`. `npm test -- audiencePages`.
 
 ### Block spacing: the default is zero

@@ -47,6 +47,7 @@ import Input from '@/components/admin/Input';
 import Select from '@/components/admin/Select';
 import AdditionalSportsField from '@/components/admin/AdditionalSportsField';
 import AttributeAudienceField from '@/components/admin/AttributeAudienceField';
+import CategoryAudienceField from '@/components/admin/CategoryAudienceField';
 import AttributeRuleFields, { attributeRulePayload, attributeRuleState } from '@/components/admin/AttributeRuleFields';
 import { isFeatureEnabled } from '@/lib/features';
 import storeConfig from 'base/store.config';
@@ -192,6 +193,7 @@ export default function EditCategory() {
     name: '',
     sport: '',
     additionalSports: [],
+    hiddenAudiences: [],
     parent: '',
     attributes: [],
     icon: '',
@@ -275,6 +277,7 @@ export default function EditCategory() {
           additionalSports: (cat.additionalSports || []).map(
             (item) => item?._id || item,
           ),
+          hiddenAudiences: cat.hiddenAudiences || [],
           parent: cat.parent?._id || cat.parent || '',
           attributes: (cat.attributes || []).map(attr => ({
             ...attr,
@@ -660,6 +663,7 @@ export default function EditCategory() {
         name: formData.name,
         sport: formData.sport || null,
         additionalSports: formData.additionalSports,
+        hiddenAudiences: formData.hiddenAudiences,
         parent: formData.parent || null,
         icon: formData.icon,
         image: formData.image,
@@ -862,6 +866,11 @@ export default function EditCategory() {
               hint={isFeatureEnabled('departments')
                 ? `فقط دسته‌های همین ${storeConfig.catalog.departmentLabel} (یا بدون ${storeConfig.catalog.departmentLabel}) می‌توانند والد باشند.`
                 : undefined}
+            />
+
+            <CategoryAudienceField
+              value={formData.hiddenAudiences}
+              onChange={(hiddenAudiences) => setFormData((prev) => ({ ...prev, hiddenAudiences }))}
             />
 
             <Select

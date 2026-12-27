@@ -9,9 +9,10 @@ import {
   TARGET_AUDIENCE_VALUES,
   buildTargetAudienceMatch,
   buildStorefrontAudienceMatch,
+  normalizeTargetAudience,
 } from "base/utils/targetAudience";
 import { applyProductSportVisibility } from "base/services/categorySportVisibility.service";
-import { applyCategorySubtree } from "base/services/categorySubtree.service";
+import { applyCategorySubtree, getAudienceHiddenCategoryIds } from "base/services/categorySubtree.service";
 
 export { TARGET_AUDIENCE_VALUES, buildTargetAudienceMatch };
 
@@ -39,9 +40,11 @@ export const POPULATES = [
   { path: "variants", select: "sku price attributes images stock isActive" },
 ];
 
+const SCOPE_KEYS = ["sport", "category", "brand", "athlete", "serie", "limitedEdition"];
+
 export function sanitizeListingFilter(input = {}) {
   const filter = { isActive: true };
-  for (const key of ["sport", "category", "brand", "athlete", "serie", "limitedEdition"]) {
+  for (const key of SCOPE_KEYS) {
     const value = input[key];
     if (!value) continue;
     if (!mongoose.isValidObjectId(value)) {
@@ -89,6 +92,13 @@ export async function getProductListingPage({ filter = {}, offset = 0, limit = S
         },
       )
     : safeFilter;
+
+  // Audience with no other scope = the audience page and its deferred batches.
+  // A category/brand page narrowed by ?targetAudience keeps every product.
+  if (filter.targetAudience && !SCOPE_KEYS.some((key) => safeFilter[key])) {
+    const hidden = await getAudienceHiddenCategoryIds(normalizeTargetAudience(filter.targetAudience));
+    if (hidden.length) effectiveFilter.category = { $nin: hidden };
+  }
 
   let productsQuery = Product.find(effectiveFilter)
     .select(LISTING_FIELDS)

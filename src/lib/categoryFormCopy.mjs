@@ -108,6 +108,7 @@ export function buildCategoryCopy(
       title: source.title || "",
       name: source.name || "",
       additionalSports,
+      hiddenAudiences: copyList(source.hiddenAudiences),
       parent,
       icon: source.icon || "",
       image: source.image || "",

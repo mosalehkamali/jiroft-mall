@@ -461,6 +461,7 @@ export const AUDIT_ENTITIES = {
       slug: { label: "نشانی" },
       sport: { label: "ورزش", type: "ref" },
       parent: { label: "والد", type: "ref" },
+      hiddenAudiences: { label: "پنهان از صفحه‌ی مخاطب" },
       order: { label: "ترتیب", type: "number" },
       attributes: { label: "ویژگی‌ها" },
       icon: { label: "آیکون" },

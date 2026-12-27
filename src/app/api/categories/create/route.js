@@ -29,6 +29,7 @@ export async function POST(req) {
       name,
       sport,   // ورزشِ صاحبِ این دسته (الزامی)
       additionalSports,
+      hiddenAudiences, // مخاطب‌هایی که این دسته در صفحه‌شان نمی‌آید
       parent,
       prompts,
       image,
@@ -152,6 +153,7 @@ export async function POST(req) {
       name: name.trim(),
       sport: sport || null,
       additionalSports: normalizedAdditionalSports,
+      hiddenAudiences: hiddenAudiences || [],
       parent: parent || null,
       prompts: prompts || [],
       icon: icon.trim(),

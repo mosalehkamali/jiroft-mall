@@ -67,6 +67,7 @@ export async function PUT(req, { params }) {
       name,
       sport,   // ورزشِ صاحبِ این دسته (الزامی)
       additionalSports,
+      hiddenAudiences, // مخاطب‌هایی که این دسته در صفحه‌شان نمی‌آید
       parent,
       attributes,
       variantAttributes, // فیلد جدید
@@ -120,6 +121,10 @@ export async function PUT(req, { params }) {
 
     if (parent !== undefined) {
       category.parent = parent || null;
+    }
+
+    if (hiddenAudiences !== undefined) {
+      category.hiddenAudiences = hiddenAudiences || [];
     }
 
     // ۲. اعتبارسنجی و به‌روزرسانی ویژگی‌ها (Global & Variant)

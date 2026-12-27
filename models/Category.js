@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { createSlug } from "base/utils/slugify";
-import { TARGET_AUDIENCE_VALUES } from "base/utils/targetAudience";
+import { TARGET_AUDIENCE_FILTER_VALUES, TARGET_AUDIENCE_VALUES } from "base/utils/targetAudience";
 
 const AttributeSchema = new mongoose.Schema(
   {
@@ -179,6 +179,15 @@ const CategorySchema = new mongoose.Schema(
         },
         message: "ورزش اصلی نباید در ورزش‌های نمایشی تکرار شود",
       },
+    },
+
+    // مخاطب‌هایی که محصولاتِ این دسته (و زیردسته‌هایش) در صفحه‌ی آن‌ها
+    // (/audience/men|women|kids) نشان داده نمی‌شوند. خالی = در همه دیده می‌شود،
+    // پس دسته‌های موجود بدونِ مهاجرت همان رفتارِ قبلی را دارند.
+    hiddenAudiences: {
+      type: [String],
+      enum: TARGET_AUDIENCE_FILTER_VALUES,
+      default: [],
     },
 
     prompts: [

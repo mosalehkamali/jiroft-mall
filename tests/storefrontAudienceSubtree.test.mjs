@@ -117,6 +117,26 @@ test("includeKids (/products only) adds kids to the default view; an explicit au
   assert.equal(men.totalResults, 28);
 });
 
+test("hiddenAudiences keeps a category subtree off that audience page only", async () => {
+  const categories = mongoose.connection.db.collection("categories");
+  const page = (filter) => getProductListingPage({ filter, limit: 60 });
+  const before = await page({ targetAudience: "مردانه" });
+  await categories.updateOne({ _id: branch }, { $set: { hiddenAudiences: ["مردانه", "بچگانه"] } });
+  try {
+    const men = await page({ targetAudience: "مردانه" });
+    // the products sit in `leaf`, a child of the switched-off category
+    assert.deepEqual(names(men).sort(), ["direct-parent", "shared-sport", "unrelated"]);
+    assert.equal(men.totalResults, 3);
+    assert.deepEqual(names(await page({ targetAudience: "بچگانه" })).sort(), ["kids-only", "parent-kids"]);
+    assert.ok(names(await page({ targetAudience: "زنانه" })).includes("woman"), "another audience is untouched");
+    assert.ok(names(await page({ category: branch, targetAudience: "مردانه" })).includes("adult-0"), "the category's own page is untouched");
+    assert.ok(names(await page({ includeKids: 1 })).includes("child-kids"), "/products is untouched");
+  } finally {
+    await categories.updateOne({ _id: branch }, { $unset: { hiddenAudiences: "" } });
+  }
+  assert.equal((await page({ targetAudience: "مردانه" })).totalResults, before.totalResults);
+});
+
 test("structural parents with no direct products resolve with brand and return descendants", async () => {
   const ctx = await resolvePageContext(["tennis", "bags", "wilson"], { includeBrandStats: false });
   assert.equal(ctx.notFound, false);

@@ -24,6 +24,21 @@ export async function getCategorySubtree(categoryId, sportId = null) {
   );
 }
 
+/**
+ * Categories whose products stay off this audience's page (/audience/<slug>):
+ * the ones the admin switched off, plus their descendants. Uncached on purpose —
+ * the listing around it is cached and purged when a category is saved.
+ */
+export async function getAudienceHiddenCategoryIds(audience) {
+  await connectToDB();
+  const categories = await Category.find().select("_id parent hiddenAudiences").lean();
+  const ids = categories
+    .filter((category) => category.hiddenAudiences?.includes(audience))
+    .flatMap((category) => collectCategorySubtree(categories, category._id))
+    .map((category) => String(category._id));
+  return [...new Set(ids)];
+}
+
 /** Each descendant keeps its own sport-sharing rules, never its parent's. */
 export async function getCategorySubtreeMatch(categoryId, sportId = null) {
   const categories = await getCategorySubtree(categoryId, sportId);
