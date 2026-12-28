@@ -68,11 +68,22 @@ const storeConfig = {
 
   /* ── Storefront layout ────────────────────────────────────────────────── */
   // Order = render order. Sections owned by a disabled feature are skipped.
-  // Available: hero, lookbook, banners, departments, compareAndFinder, bestSellers,
+  // Available: hero, lookbook, glassDoors, banners, departments, compareAndFinder, bestSellers,
   // offers, featuredLimitedEdition, brands, articles, athletes
   home: {
     title: "فروشگاه آنلاین پوشاک",
-    sections: ["hero", "lookbook", "highlights", "banners", "bestSellers", "offers", "brands", "articles"],
+    sections: ["hero", "lookbook", "glassDoors", "highlights", "banners", "bestSellers", "offers", "brands", "articles"],
+    // The glass sheet under the style stand: four trapezoid pieces, each opening an audience page
+    // or a category (by slug). A piece shows the photo of `product` (slug), or the newest one
+    // of its page (imagesFrom limits that to some categories). `image` (an ImageKit URL or a
+    // /public path) replaces them. Photos need a transparent or white background; the
+    // lower part of a person's piece is frosted behind the name. zoom enlarges (or shrinks) a person.
+    glassDoors: [
+      { label: "مردانه", audience: "مردانه", image: "/brand/glass/men.webp" },
+      { label: "زنانه", audience: "زنانه", image: "/brand/glass/women.webp" },
+      { label: "بچگانه", audience: "بچگانه", image: "/brand/glass/kids.webp", zoom: 0.75 },
+      { label: "کفش", category: "shoes", image: "/brand/glass/shoes.webp" },
+    ],
   },
 
   // Product page extras. icon: shield | return | card | truck | store |

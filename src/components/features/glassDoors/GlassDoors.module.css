@@ -1,0 +1,79 @@
+/* شیشه‌ی چهارتکه‌ی صفحه‌ی اصلی — GlassDoors.jsx */
+
+.section { padding-block: clamp(12px, 2vw, 28px) clamp(28px, 3.5vw, 52px); overflow-x: clip; }
+
+.slab {
+  position: relative;
+  height: clamp(368px, 48vw, 720px);
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.canvas {
+  position: absolute;
+  inset: -40px; /* MARGIN در glassRenderer.js */
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.slab[data-ready="true"] .canvas { opacity: 1; }
+
+.shard {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--wide);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* نسخه‌ی بدونِ WebGL */
+.fallback {
+  position: absolute;
+  inset: var(--box);
+  background: linear-gradient(170deg, #f3f6f8, #dde4e9);
+}
+.fallback img { object-fit: cover; object-position: 50% 0; mix-blend-mode: multiply; }
+.slab[data-ready="true"] .fallback { opacity: 0; } /* یک‌باره، تا دو کادرِ متفاوت روی هم دیده نشوند */
+
+.label {
+  position: absolute;
+  font-size: clamp(4rem, 8.6vw, 7.8rem); /* ارتفاعِ کلِ کادرِ نام */
+  line-height: 1;
+  color: var(--color-primary);
+  will-change: transform;
+}
+/* حروفِ دیده‌شده همان‌جا روی canvas کشیده می‌شوند (drawNames) */
+.label svg { display: block; height: 1em; }
+.label b { font-size: 0.42em; }
+.slab[data-ready="true"] .label svg { opacity: 0; }
+.shard:focus-visible .label { outline: 2px solid var(--color-secondary); outline-offset: 4px; }
+
+/* ترتیبِ تکه‌ها: راست، چپ، وسط-بالا، وسط-پایین */
+.shard[data-shard="0"] { --box: 0 0 0 68%; }
+.shard[data-shard="1"] { --box: 0 59% 0 0; }
+.shard[data-shard="2"] { --box: 0 25% 40% 32%; }
+.shard[data-shard="3"] { --box: 49% 21% 0 24%; }
+.shard[data-shard="0"] .label { right: 3.5%; bottom: 5%; rotate: -2.1deg; }
+.shard[data-shard="1"] .label { right: 77.5%; bottom: 5%; rotate: 4.1deg; }
+.shard[data-shard="2"] .label { right: 28.5%; bottom: 46%; rotate: 7deg; }
+.shard[data-shard="3"] .label { right: 24%; bottom: 3%; rotate: -0.8deg; }
+
+@media (max-width: 767px) {
+  .slab { height: clamp(460px, 150vw, 900px); }
+  .shard { clip-path: var(--tall); }
+  .label { font-size: clamp(3.6rem, 20vw, 8rem); }
+  .shard[data-shard="0"] { --box: 0 0 43% 40%; }
+  .shard[data-shard="1"] { --box: 0 40% 47% 0; }
+  .shard[data-shard="2"] { --box: 52% 0 0 40%; }
+  .shard[data-shard="3"] { --box: 49% 40% 0 0; }
+  .shard[data-shard="0"] .label { right: 3%; bottom: 46%; rotate: 6.3deg; }
+  .shard[data-shard="1"] .label { right: 61%; bottom: 50.5%; rotate: 6.3deg; }
+  .shard[data-shard="2"] .label { right: 5%; bottom: 3%; rotate: none; }
+  .shard[data-shard="3"] .label { right: 48%; bottom: 3.2%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas { transition: none; }
+}

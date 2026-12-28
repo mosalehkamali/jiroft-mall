@@ -276,6 +276,7 @@ behaviour are yours to change in their copy:
 - **Page layouts**: `src/app/(Site)/…` (routes) and `src/components/templates/…`
   (product page, listings). Home sections are plain components — add one to
   the `SECTIONS` table in `src/app/(Site)/page.js` and name it in `home.sections`.
+  The `glassDoors` section reads its four pieces (label, audience or category slug) from `home.glassDoors`.
 - **Header / footer**: `src/components/features/navbar/`, `…/footer/Footer.js`.
 - **Business logic**: prices `services/priceEngine.js`, checkout
   `src/app/api/checkout/route.js`, stock `services/inventory.service.js`,

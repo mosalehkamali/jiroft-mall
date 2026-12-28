@@ -681,6 +681,24 @@ hotspot products through `buildSliderList`, so cards get public fields and listi
 
 `npm test -- homeLookbook`.
 
+### Home glass doors (`home.sections` → `glassDoors`)
+
+A sheet of glass in four uneven trapezoids under the style stand, one link each (men, women, kids, shoes), configured
+in `store.config.js` → `home.glassDoors`; no admin screen — each piece shows the photo of the configured `product`,
+or the newest one of its page when that product is gone.
+
+- The links are HTML, cut with `clip-path` from the shared geometry (`src/lib/glassShards.js`: a `wide` and a `tall`
+  layout whose neighbours share points; every piece must stay convex and clockwise — the shader relies on it).
+  The glass is a WebGL2 canvas (`glassRenderer.js`, `glassShaders.js`) behind them.
+- Without WebGL2, before the photos load, or after a lost context, the CSS version of the pieces stays visible.
+- A door's own `image` wins over its product. A cutout (transparent corner) is laid over the studio backdrop; any
+  other photo is multiplied onto it, so it needs a white background.
+- The names are lettering, not a font (`src/lib/glassLettering.js`: strokes and dots per word; a label without an
+  entry falls back to plain text). The renderer copies the SVG paths into a texture at the labels' exact place; they
+  are "written" in the accent colour on hover. A person's piece frosts towards its lower edge so the name reads on any clothes.
+- The loop runs only while the glass is in view; `prefers-reduced-motion` draws single still frames.
+  `MARGIN` in the renderer equals the canvas `inset` in the CSS. `npm test -- glassShards`.
+
 ### Audience pages (`/audience/men|women|kids`)
 
 One page per filterable audience (`AUDIENCE_PAGES` in `utils/targetAudience.js`; «یونی سکس» has none — its
