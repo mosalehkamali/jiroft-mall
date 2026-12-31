@@ -75,7 +75,7 @@ const storeConfig = {
     sections: ["hero", "lookbook", "glassDoors", "highlights", "banners", "bestSellers", "offers", "brands", "articles"],
     // The glass sheet under the style stand: four trapezoid pieces, each opening an audience page
     // or a category (by slug). A piece shows the photo of `product` (slug), or the newest one
-    // of its page (imagesFrom limits that to some categories). `image` (an ImageKit URL or a
+    // of its page (imagesFrom limits that to some categories). `image` (a GridFS URL or a
     // /public path) replaces them. Photos need a transparent or white background; the
     // lower part of a person's piece is frosted behind the name. zoom enlarges (or shrinks) a person.
     glassDoors: [

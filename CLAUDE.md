@@ -1460,7 +1460,7 @@ be `!usedProduct || !verified → 403`, which is why buyers of new products coul
 photos; it is now just `!verified → 403`. `verified` is set server-side only after
 `POST /api/comments` confirms the order belongs to the caller, contains the item, and is
 `SENT`/`DELIVERED` — the client cannot assert it. Every URL must live on the configured
-ImageKit host (`isTrustedImageUrl`), so an approved comment can never render a
+local media route (`isTrustedImageUrl`), so an approved comment can never render a
 third-party image.
 
 **Upload happens before the comment is created**, in `ReviewModal`. A failed upload throws
@@ -1668,7 +1668,7 @@ Google callback) — the first Google sign-in with exactly that email, *verified
 admin while the store has no active admin. Never by phone login (that email is self-typed), never a stranger
 signing in first, and inert once an admin exists. `npm test -- adminBootstrap`.
 
-`npm run check:services` tries every production service for real (MongoDB + replica set, ImageKit API, SMTP
+`npm run check:services` tries every production service for real (MongoDB + replica set, SMTP
 login, Google client credentials) without writing anything; `docs/DEPLOY.md` is the deploy walkthrough.
 
 ### State Management
@@ -1680,7 +1680,7 @@ login, Google client credentials) without writing anything; `docs/DEPLOY.md` is 
 ### Key Conventions
 
 - **RTL/Persian first:** The app is fully right-to-left. UI components use Vazirmatn font (loaded in `src/app/globals.css`). Always consider RTL layout when building new UI. Farsi inline comments are common throughout the codebase.
-- **Images via ImageKit (migrated from Cloudinary):** Uploads go through `POST /api/upload` using the ImageKit SDK; PDF uploads are uploaded as private files and served through the signed-URL proxy at `src/app/api/files/pdf/route.js`. `next/image` uses a custom loader (`src/lib/imagekitLoader.js`) so Vercel image optimization is bypassed entirely; the loader also passes through `res.cloudinary.com` URLs unchanged, and skips transforms for SVGs (adds `tr=orig-true` to stop ImageKit rasterizing them). Never use local `/public` for user-uploaded content.
+- **Uploads via GridFS** use the main database (media.files and media.chunks). POST /api/upload returns a relative /api/media/ URL. PDFs use /api/files/pdf. mediaLoader.js requests bounded image widths.
 - **React Compiler is enabled** (`reactCompiler: true` in `next.config.mjs`) — don't add manual `useMemo`/`useCallback` for plain render memoization.
 - **Tailwind v4:** No `tailwind.config.js` — configuration is done via CSS variables in `globals.css`; the values come from `store.config.js` → `theme` (emitted by `StoreHead`). Use `var(--color-primary)` etc., never hex literals.
 - **Mixed JS/JSX:** Most files are `.js` or `.jsx`, not TypeScript. `tsconfig.json` exists but `strict` is off.
@@ -1691,5 +1691,4 @@ login, Google client credentials) without writing anything; `docs/DEPLOY.md` is 
 `.env` is **committed** in this store's private repository (by the owner's choice) and holds the real keys —
 never make the repository public. Required: `MONGODB_URI`, `AccessTokenPrivateKey`, `RefreshTokenPrivateKey`,
 `NEXT_PUBLIC_SITE_URL`; everything else enables an optional service or feature (full list: `docs/DEPLOY.md`).
-Vercel's own Environment Variables override the file. The ImageKit client is
-created lazily (`src/lib/imagekit.js`), so the app builds and runs before uploads are configured.
+Vercel's own Environment Variables override the file.

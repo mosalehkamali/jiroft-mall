@@ -7,11 +7,11 @@ export const DESKTOP_QUERY = "(min-width: 768px)";
 
 const VIDEO_EXT = /\.(mp4|webm)$/i;
 
-/** A stored media URL is a video when its file is .mp4 / .webm (ImageKit keeps the extension). */
+/** A stored media URL is a video when its file is .mp4 / .webm. */
 export function isVideoUrl(url) {
   if (typeof url !== "string" || !url) return false;
   try {
-    return VIDEO_EXT.test(new URL(url).pathname);
+    return VIDEO_EXT.test(new URL(url, url.startsWith("/api/media/") ? "https://local.invalid" : undefined).pathname);
   } catch {
     return false;
   }

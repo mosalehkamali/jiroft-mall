@@ -20,7 +20,7 @@ export async function PUT(request) {
       !body.cards.every(card => validText(card?.title, 80) && validText(card.subtitle, 240) &&
         (card.showOnHome === undefined || typeof card.showOnHome === "boolean") &&
         (card.showOnProduct === undefined || typeof card.showOnProduct === "boolean") &&
-        typeof card.icon === "string" && card.icon.length <= 2048 && (!card.icon || /^https:\/\//i.test(card.icon)))) {
+        typeof card.icon === "string" && card.icon.length <= 2048 && (!card.icon || /^(?:https:\/\/|\/api\/media\/)/i.test(card.icon)))) {
     return Response.json({ error: "اطلاعات کارت‌ها معتبر نیست." }, { status: 400 });
   }
   const cards = body.cards.map(({ title, subtitle, icon, showOnHome = true, showOnProduct = true }) => ({

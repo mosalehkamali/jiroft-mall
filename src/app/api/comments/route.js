@@ -37,27 +37,7 @@ const MAX_TEXT = 1000;
 const MAX_IMAGES = 4;
 
 function isTrustedImageUrl(value) {
-  if (typeof value !== "string" || value.length > 2048) return false;
-
-  try {
-    const url = new URL(value);
-    if (url.protocol !== "https:") return false;
-
-    const configuredEndpoints = [
-      process.env.IMAGEKIT_URL_ENDPOINT,
-      process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT,
-    ].filter(Boolean);
-
-    return configuredEndpoints.some((endpoint) => {
-      try {
-        return url.hostname === new URL(endpoint).hostname;
-      } catch {
-        return false;
-      }
-    });
-  } catch {
-    return false;
-  }
+  return typeof value === "string" && /^\/api\/media\/[a-f0-9]{24}\.(jpg|png|avif|webp|svg)$/.test(value);
 }
 
 // شناسه‌ی نامعتبر باید ۴۰۰ بدهد، نه ۵۰۰. بدون این، هر رشته‌ی دلخواه در بدنه

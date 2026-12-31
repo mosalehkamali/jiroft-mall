@@ -7,11 +7,11 @@ const sourceProps = (src, sizes) =>
     fill: true,
     sizes,
     // Local placeholders are served as-is by the custom CDN loader.
-    unoptimized: typeof src === "string" && src.startsWith("/"),
+    unoptimized: typeof src === "string" && src.startsWith("/") && !src.startsWith("/api/media/"),
   }).props;
 
 // Keep the native image's existing layout and error handling. Only the resource
-// selection is delegated to Next's configured ImageKit/Cloudinary loader.
+// selection is delegated to Next's configured media loader.
 // `mobileSrc` (optional) replaces the image below 768px; the <picture> is
 // `display: contents`, so the <img> keeps exactly the layout it has without one.
 export default function ResponsiveImage({

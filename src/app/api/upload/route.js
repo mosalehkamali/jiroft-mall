@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { getImageKit } from "@/lib/imagekit";
+import connectToDB from "base/configs/db";
+import { storeMedia, uploadExtension } from "@/lib/mediaStorage";
 
 import { verifyToken } from "base/utils/auth";
 import { TOP_BANNER_FOLDER, topBannerExtraUploadKind } from "@/lib/topBanner";
@@ -9,13 +10,7 @@ import { VIDEO_MAX_BYTES, isVideoFile } from "@/lib/mediaVideo";
 
 export const runtime = "nodejs";
 
-/**
- * این روت تا پیش از این هیچ احراز هویتی نداشت: هر کسی روی اینترنت می‌توانست
- * فایل در حسابِ ImageKit آپلود کند (و چون SVG مجاز است، عملاً HTML دلخواه روی
- * دامنهٔ ImageKit میزبانی کند). گیت عمداً «کاربرِ واردشده» است و نه «ادمین»:
- * آپلودِ رسیدِ پرداخت، پیوستِ تیکت و تصویرِ نظر همگی از همین
- * روت و توسط کاربرِ عادی انجام می‌شوند.
- */
+// Customers also upload receipts, ticket attachments and review photos.
 async function getUserFromToken() {
   const cookieStore = await cookies();
   const token = cookieStore.get("accessToken")?.value;
@@ -98,36 +93,13 @@ export async function POST(req) {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
-    const isPdf =
-      file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
-
-    // فایل‌های PDF به‌صورت private آپلود می‌شوند تا مستقیم و
-    // بدون امضا قابلِ دسترسی نباشند — نمایش‌شان از طریق روتِ پراکسیِ
-    // src/app/api/files/pdf/route.js (که یک URL امضاشده‌ی موقت می‌سازد) انجام می‌شود.
-    const result = await getImageKit().upload({
-      file: buffer,
-      fileName: file.name || (isPdf ? "document.pdf" : "image"),
-      folder: `/${folder}`,
-      useUniqueFileName: true,
-      isPrivateFile: isPdf,
-    });
-
-    // تأییدِ نهایی: اگر آدرس یا شناسه‌ی معتبر برنگشت، یعنی آپلود واقعاً کامل نشده
-    if (!result || !result.url || !result.fileId) {
-      console.error("UPLOAD VERIFICATION FAILED:", { fileName: file.name, result });
-      return NextResponse.json(
-        {
-          error: `آپلودِ فایل «${file.name || "نامشخص"}» ناموفق بود: پاسخِ ImageKit فاقدِ آدرسِ معتبر بود. لطفاً دوباره تلاش کنید.`,
-        },
-        { status: 502 }
-      );
-    }
-
-    return NextResponse.json({
-      url: result.url,
-      publicId: result.fileId, // برای سازگاری با کدهای قبلی که publicId چک می‌کنند
-      folder,
-    });
+    const ext = uploadExtension(file);
+    if (!ext || (["webm", "mp4"].includes(ext) && extraKind !== "video") ||
+        (ext === "gif" && extraKind !== "gif") || !buffer.length || (ext === "pdf" && buffer.toString("ascii", 0, 5) !== "%PDF-"))
+      return NextResponse.json({ error: "فایل نامعتبر است" }, { status: 415 });
+    const { connection } = await connectToDB();
+    const result = await storeMedia(connection.db, buffer, file.name, ext, { folder, uploader: String(user.userId) });
+    return NextResponse.json({ ...result, folder });
   } catch (error) {
     // جزئیاتِ خام (پیامِ SDK، کلید، مسیر) فقط در لاگِ سرور می‌ماند و به کلاینت
     // درز نمی‌کند — همان قراردادی که src/lib/apiError.js در بقیهٔ روت‌ها دارد.

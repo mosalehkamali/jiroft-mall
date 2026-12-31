@@ -6,7 +6,7 @@ import { FiImage, FiLoader, FiX } from "react-icons/fi";
 /**
  * آپلودِ تصویرِ اختیاریِ یک آپشن/گزینه — نسخه‌ی بندانگشتی و درون‌خطی.
  *
- * از همان زیرساختِ موجود (POST /api/upload → ImageKit) استفاده می‌کند؛
+ * از همان زیرساختِ موجود (POST /api/upload → GridFS) استفاده می‌کند؛
  * فقط ظاهرش برای ردیف‌های فشرده‌ی ویرایشگر کوچک شده است.
  *
  * props: { value, onChange(url|null), size, label }

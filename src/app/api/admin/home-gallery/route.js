@@ -24,7 +24,7 @@ export async function PUT(request) {
   const items = [];
   for (const item of body.items) {
     if (!ids.delete(item?.categoryId) || typeof item.image !== "string" ||
-        item.image.length > 2048 || (item.image && !/^https:\/\//i.test(item.image))) {
+        item.image.length > 2048 || (item.image && !/^(?:https:\/\/|\/api\/media\/)/i.test(item.image))) {
       return Response.json({ error: "دسته یا تصویر نامعتبر است. هر دسته را یک بار انتخاب کنید." }, { status: 400 });
     }
     items.push({ categoryId: item.categoryId, image: item.image });

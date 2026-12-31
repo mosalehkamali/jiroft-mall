@@ -227,15 +227,11 @@ test("هیچ بلوکی زیرِ تصویر رنگِ توپُر نمی‌گذا�
   assert.doesNotMatch(slide, /background(-color)?:/);
 });
 
-test("لودرِ ImageKit شفافیت را صاف نمی‌کند", async () => {
-  // خروجیِ لودر به متغیّرِ محیطی وابسته است، پس خودِ قاعده‌ی ساختِ پارامترها سنجیده می‌شود.
-  const src = await readFile(new URL("../src/lib/imagekitLoader.js", import.meta.url), "utf8");
-  // f-auto برای مرورگرهای امروزی WebP/AVIF می‌دهد که آلفا دارند (سنجیده‌شده روی
-  // یک PNG شفاف: خروجیِ WebP پرچمِ آلفا دارد و گوشه‌هایش alpha=0 است).
-  assert.match(src, /"f-auto"/);
-  // bg-… پارامترِ ImageKit است و ناحیه‌ی شفاف را با رنگ پر می‌کند؛ هرگز ساخته نشود.
-  assert.doesNotMatch(src, /`bg-/);
-  assert.doesNotMatch(src, /"bg-/);
+test("media loader requests responsive images and preserves SVG", async () => {
+  const { default: loader } = await import("../src/lib/mediaLoader.js");
+  const base = "/api/media/0123456789abcdef01234567";
+  assert.equal(loader({ src: base + ".png", width: 128 }), base + ".png?w=128&q=80");
+  assert.equal(loader({ src: base + ".svg", width: 128 }), base + ".svg");
 });
 
 // ——— لایه‌ی رنگ: رنگ، گرادیان، جا، شدت ——————————————————————————————

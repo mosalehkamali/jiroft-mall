@@ -72,7 +72,7 @@ export default function AddressSheet({ sender, recipient, trackingCode }) {
 
         <div className="content">
           <div className="logo">
-            {/* عمداً <img> ساده و نه next/image: لودرِ ImageKit و lazy-loading
+            {/* عمداً <img> ساده و نه next/image: لودرِ GridFS و lazy-loading
                 در مسیرِ چاپ فقط ریسک است — تصویر باید پیش از باز شدنِ دیالوگ
                 آماده باشد. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -89,7 +89,7 @@ function fullName(u) {
   return [u.name, u.lastName].filter(Boolean).join(" ");
 }
 
-/** PDFهای خصوصی ImageKit از طریق پراکسیِ امضاشده باز می‌شوند */
+/** PDFهای خصوصی GridFS از طریق مسیر داخلی PDF باز می‌شوند */
 function attachmentHref(att) {
   if (att?.type === "pdf") {
     return `/api/files/pdf?url=${encodeURIComponent(att.url)}`;

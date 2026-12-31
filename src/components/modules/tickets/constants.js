@@ -152,7 +152,7 @@ export function senderName(sender) {
   return [sender.name, sender.lastName].filter(Boolean).join(' ')
 }
 
-/** PDFهای خصوصی ImageKit از طریق پراکسیِ امضاشده سرو می‌شوند */
+/** PDFهای خصوصی GridFS از طریق مسیر داخلی PDF سرو می‌شوند */
 export function attachmentHref(attachment) {
   if (attachment?.type === 'pdf') {
     return `/api/files/pdf?url=${encodeURIComponent(attachment.url)}`

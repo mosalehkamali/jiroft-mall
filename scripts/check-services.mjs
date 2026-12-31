@@ -5,12 +5,11 @@
  *   node --env-file=.env.production scripts/check-services.mjs
  *   npm run check:services -- --mail you@example.com   also sends a test email
  *
- * Each service is tried for real (database connection, an ImageKit API call,
+ * Each service is tried for real (database connection,
  * an SMTP login, Google's token endpoint) — but nothing is written and no
  * secret is printed. Exit code 1 when a required service fails.
  */
 import mongoose from "mongoose";
-import ImageKit from "imagekit";
 import nodemailer from "nodemailer";
 
 const env = process.env;
@@ -57,25 +56,6 @@ else {
     }
   } finally {
     await mongoose.disconnect().catch(() => {});
-  }
-}
-
-section("ImageKit (آپلود عکس)");
-{
-  const m = missing("IMAGEKIT_PUBLIC_KEY", "IMAGEKIT_PRIVATE_KEY", "IMAGEKIT_URL_ENDPOINT", "NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT");
-  if (m.length) bad(`خالی: ${m.join("، ")}`);
-  else {
-    if (env.IMAGEKIT_URL_ENDPOINT !== env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT) bad("IMAGEKIT_URL_ENDPOINT و NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT باید یکی باشند");
-    if (!/^https:\/\/ik\.imagekit\.io\//.test(env.IMAGEKIT_URL_ENDPOINT)) {
-      bad("آدرس ImageKit با https://ik.imagekit.io/ شروع نمی‌شود؛ دامنه‌ی اختصاصی را به images.remotePatterns در next.config.mjs اضافه کنید", false);
-    }
-    try {
-      const ik = new ImageKit({ publicKey: env.IMAGEKIT_PUBLIC_KEY, privateKey: env.IMAGEKIT_PRIVATE_KEY, urlEndpoint: env.IMAGEKIT_URL_ENDPOINT });
-      await ik.listFiles({ limit: 1 });
-      ok("کلیدها معتبرند");
-    } catch (err) {
-      bad(`کلیدها پذیرفته نشدند: ${err?.message || err}`);
-    }
   }
 }
 

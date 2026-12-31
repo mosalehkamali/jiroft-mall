@@ -1,7 +1,7 @@
 # راهنمای انتشار (Production)
 
 **مرحله‌ی الف** (الان): سایت روی Vercel با پرداختِ کارت‌به‌کارت، دیتابیس MongoDB Atlas، آپلود عکس با
-ImageKit، ایمیل و ورود با گوگل.
+GridFS، ایمیل و ورود با گوگل.
 **مرحله‌ی ب** (بعداً): اتصال حساب‌های محک و درگاه زیبال.
 
 همه‌ی کلیدها در فایل `.env` هستند که در همین مخزنِ **خصوصی** commit شده است — مخزن را هرگز عمومی نکنید و کلیدها را در چت نفرستید. متغیرهایی که در تنظیمات Vercel بگذارید بر مقادیرِ فایل اولویت دارند.
@@ -25,19 +25,9 @@ MONGODB_URI=mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/jiroft-mall?r
 Atlas همیشه replica set است، که برای ثبت محصول و پرداخت لازم است.
 اگر سایت Atlas از داخل ایران باز نشد، ثبت‌نام و مدیریتش را با اتصالِ خارج انجام دهید؛ اتصالِ خودِ سایت از سرور Vercel است.
 
-## ۲. آپلود عکس: ImageKit
+## ۲. ذخیره فایل‌ها در MongoDB
 
-1. در [imagekit.io](https://imagekit.io) حساب بسازید.
-2. **Developer options → API keys**: سه مقدار را بردارید.
-
-```
-IMAGEKIT_PUBLIC_KEY=public_...
-IMAGEKIT_PRIVATE_KEY=private_...
-IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/شناسه‌ی-شما
-NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/شناسه‌ی-شما
-```
-
-دو آدرسِ آخر یکی‌اند. بدونِ ImageKit هیچ عکسی آپلود نمی‌شود.
+آپلودها در همان دیتابیس اصلی در دو کالکشن `media.files` و `media.chunks` ذخیره می‌شوند. از هر دو همراه داده‌های فروشگاه پشتیبان بگیرید. مسیرهای `/api/media/` و `/api/files/pdf` باید در دسترس باشند و پراکسی باید هدر Range را برای ویدیو عبور دهد.
 
 ## ۳. ایمیل: Gmail
 
@@ -108,7 +98,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 
 یک فایل `.env` بسازید با **همان** مقادیرِ Vercel (همان `MONGODB_URI` و بقیه). بعد:
 
-همه‌ی سرویس‌ها را واقعاً امتحان می‌کند (دیتابیس، ImageKit، ورود به Gmail، کلیدهای گوگل) و چیزی نمی‌نویسد:
+همه‌ی سرویس‌ها را واقعاً امتحان می‌کند (دیتابیس، GridFS، ورود به Gmail، کلیدهای گوگل) و چیزی نمی‌نویسد:
 
 ```bash
 npm run check:services
@@ -234,7 +224,7 @@ chabok service logs --service <نام سرویس>      # لاگِ جاریِ ب�
   `localhost:3000` می‌روند و بدون `GOOGLE_CLIENT_*` ورود گوگل `oauth_unavailable` می‌دهد. `NEXT_PUBLIC_*` موقع build
   در کد نوشته می‌شوند، پس بعد از تغییرشان یک‌بار `chabok deploy` بزنید.
 - **`.chabokignore`** جای `.gitignore` را برای آپلود می‌گیرد (ادغام نمی‌شوند)؛ قاعده‌ی تازه در `.gitignore` را آنجا هم بنویسید.
-- **مسیر دائمی لازم نیست**: عکس‌ها روی ImageKit‌اند و هر deploy فایل‌های قبلی را پاک می‌کند.
+- **مسیر دائمی لازم نیست**: عکس‌ها روی GridFS‌اند و با انتشار نسخه جدید حفظ می‌شوند.
 - **کارهای زمان‌بندی‌شده** (`vercel.json`) روی چابکان اجرا نمی‌شوند — جدولِ بالا را با cron-job.org بسازید.
   استثنا: لغوِ سفارش‌های آنلاینِ پرداخت‌نشده هر ۵ دقیقه داخلِ خودِ برنامه اجرا می‌شود (`src/lib/unpaidOrderTimer.js`).
 - `@vercel/functions` (پاک‌کردن کشِ CDN) بیرون از Vercel کاری نمی‌کند؛ کشِ داخلیِ Next روی سرور است و با هر deploy خالی می‌شود.

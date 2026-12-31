@@ -17,7 +17,7 @@ const ServiceChoiceSchema = new mongoose.Schema(
     key: { type: String, required: true, trim: true }, // شناسه‌ی پایدار داخل آپشن
     label: { type: String, required: true, trim: true },
     priceModifier: { type: Number, default: 0 }, // تومان
-    image: { type: String, default: null }, // اختیاری (ImageKit URL)
+    image: { type: String, default: null }, // اختیاری (GridFS URL)
   },
   { _id: false }
 );

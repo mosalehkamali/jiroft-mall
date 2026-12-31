@@ -1,4 +1,4 @@
-import imagekitLoader from "@/lib/imagekitLoader";
+import mediaLoader from "@/lib/mediaLoader";
 import { SHARDS, photoRect, shardBounds } from "@/lib/glassShards";
 import { SHARD, VERTEX } from "./glassShaders";
 
@@ -38,7 +38,7 @@ const loadPhoto = (src) => new Promise((resolve, reject) => {
   img.crossOrigin = "anonymous";
   img.onload = () => resolve(img);
   img.onerror = reject;
-  img.src = imagekitLoader({ src, width: 1080, quality: 85 });
+  img.src = mediaLoader({ src, width: 1080, quality: 85 });
 });
 
 /** گوشه‌ی شفاف یعنی عکس بی‌زمینه است */

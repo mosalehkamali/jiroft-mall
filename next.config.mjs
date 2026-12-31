@@ -65,19 +65,12 @@ const nextConfig = {
   },
 
   images: {
-    // بهینه‌سازی تصاویر از طریق ImageKit انجام می‌شود (نه Image Optimization ورسل).
-    // منطق در src/lib/imagekitLoader.js
     loader: "custom",
-    loaderFile: "./src/lib/imagekitLoader.js",
+    loaderFile: "./src/lib/mediaLoader.js",
     // تعداد سایزهای srcset محدود است تا ترنسفورم/بندویدثِ مصرفی کمتر شود.
     deviceSizes: [640, 828, 1200, 1920],
     imageSizes: [64, 128, 256, 384],
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "ik.imagekit.io",
-      },
-    ],
+    remotePatterns: [],
   },
 };
 

@@ -23,6 +23,7 @@ export function topBannerExtraUploadKind({ type = "", name = "" } = {}) {
 function validUrl(value, allowPath) {
   if (typeof value !== "string" || value.length > 2000 || /[\\\s]/u.test(value)) return false;
   if (allowPath && value.startsWith("/") && !value.startsWith("//")) return true;
+  if (/^\/api\/media\/[a-f0-9]{24}\.(jpg|png|webp|avif|svg|mp4|webm|gif)$/.test(value)) return true;
   try {
     const url = new URL(value);
     return /^https?:\/\//i.test(value) && !url.username && !url.password;

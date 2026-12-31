@@ -33,9 +33,7 @@ await import("../models/User.js");
 const { getUserFullName } = await import("../utils/userName.js");
 const search = await import("../src/lib/search.js");
 
-const IMAGEKIT = "https://ik.imagekit.io/example";
-process.env.IMAGEKIT_URL_ENDPOINT = IMAGEKIT;
-const img = (name) => `${IMAGEKIT}/reviews/${name}.jpg`;
+const img = (name) => "/api/media/" + Buffer.from(name).toString("hex").padStart(24, "0") + ".jpg";
 
 /* ── بارگذاری ماژول با وابستگی‌های جایگزین ─────────────────────────────── */
 
@@ -252,7 +250,7 @@ test("the used-product photo flow is untouched", async () => {
 
 /* ── ۴، ۵، ۱۷: تصویرِ نامعتبر و کاربرِ بی‌اجازه ─────────────────────────── */
 
-test("an image hosted anywhere but ImageKit is refused, and nothing is saved", async () => {
+test("an image hosted outside the media route is refused, and nothing is saved", async () => {
   const res = await POST(
     body({
       product: String(product),

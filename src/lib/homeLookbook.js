@@ -20,7 +20,7 @@ export function sanitizeLookbook(raw) {
   const productIds = new Set();
   for (const slide of Array.isArray(raw) ? raw.slice(0, MAX_SLIDES) : []) {
     const image = typeof slide?.image === "string" ? slide.image.trim() : "";
-    if (!/^https?:\/\//i.test(image) || image.length > 2048) continue;
+    if (!/^(?:https?:\/\/|\/api\/media\/)/i.test(image) || image.length > 2048) continue;
     const hotspots = [];
     for (const h of Array.isArray(slide.hotspots) ? slide.hotspots.slice(0, MAX_HOTSPOTS) : []) {
       const x = Number(h?.x);

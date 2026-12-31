@@ -35,24 +35,20 @@ const deferred = () => {
 
 test("early image preload matches the gallery source and responsive candidates", () => {
   const { PRODUCT_IMAGE_SIZES } = load("src/lib/productImageSizing.js", {});
-  const previousEndpoint = process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT;
-  process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT = "https://ik.imagekit.io/test";
-  const { default: loader } = load("src/lib/imagekitLoader.js", {});
-  if (previousEndpoint === undefined) delete process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT;
-  else process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT = previousEndpoint;
+  const { default: loader } = load("src/lib/mediaLoader.js", {});
   const { getImageProps } = require("next/image");
   const hints = [];
   const { preloadProductImage } = load("src/lib/productImageHints.js", {
     "next/image": { getImageProps }, "react-dom": { preload: (...args) => hints.push(args) },
-    "./imagekitLoader": { default: loader }, "./variantImages": variantImages,
+    "./mediaLoader": { default: loader }, "./variantImages": variantImages,
     "./productImageSizing": { PRODUCT_IMAGE_SIZES },
   });
-  const product = { mainImage: "https://ik.imagekit.io/test/main.webp", gallery: ["https://ik.imagekit.io/test/gallery.webp"],
-    variants: [{ images: ["https://ik.imagekit.io/test/variant.webp"] }] };
+  const product = { mainImage: "/api/media/444444444444444444444444.webp", gallery: ["/api/media/777777777777777777777777.webp"],
+    variants: [{ images: ["/api/media/777777777777777777777777.webp"] }] };
   preloadProductImage(product);
   const src = variantImages.buildGalleryImages(product)[0];
   const { props } = getImageProps({ src, alt: "", fill: true, sizes: PRODUCT_IMAGE_SIZES, loader });
-  assert.match(props.srcSet, /tr=w-\d+/);
+  assert.match(props.srcSet, /w=\d+/);
   assert.deepEqual(hints, [[props.src, { as: "image", imageSrcSet: props.srcSet, imageSizes: props.sizes, fetchPriority: "high" }]]);
   preloadProductImage({});
   assert.equal(hints.length, 1);
@@ -171,7 +167,7 @@ test("the first buy-box HTML already contains final product and variant prices",
   const empty = { default: () => null };
   const { default: ProductInfo } = load("src/components/templates/product/ProductInfo.jsx", {
     "next/link": { default: ({ children }) => React.createElement("a", null, children) },
-    "./ProductHeader": empty, "./ProductPrice": { default: ({ basePrice }) => React.createElement("span", null, basePrice.toLocaleString("fa-IR")) },
+    "./ProductQuestion": empty, "./ProductHeader": empty, "./ProductPrice": { default: ({ basePrice }) => React.createElement("span", null, basePrice.toLocaleString("fa-IR")) },
     "./AddToCartButton": empty, "./WishlistButton": empty, "./VariantSelector": empty, "./PurchaseUnavailable": empty,
     "@/components/modules/orderFlow/useOrderFlowCart": { useOrderFlowCart: () => ({ requestAddToCart() {}, flowModal: null }) },
     "@/lib/flyToCart": { flyToCart() {} }, "@/lib/variantImages": variantImages,

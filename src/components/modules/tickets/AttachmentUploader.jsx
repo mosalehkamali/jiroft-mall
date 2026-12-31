@@ -3,7 +3,7 @@
 /**
  * AttachmentUploader — آپلودر پیوستِ تیکت (تصویر + PDF)
  *
- * از مکانیزم موجودِ POST /api/upload استفاده می‌کند (ImageKit، سقف ۵ مگابایت،
+ * از مکانیزم موجودِ POST /api/upload استفاده می‌کند (GridFS، سقف ۵ مگابایت،
  * PDF به‌صورت private). خروجی: آرایه‌ای از {url, type, filename, size}
  * هم‌شکل با AttachmentSchema در models/TicketMessage.js.
  */
