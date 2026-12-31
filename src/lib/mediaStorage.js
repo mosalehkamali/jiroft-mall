@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { Readable } from "node:stream";
 import { finished } from "node:stream/promises";
 import mongoose from "mongoose";
-import sharp from "sharp";
+import { imageVariant } from "./mediaVariants.js";
 
 const { GridFSBucket, ObjectId } = mongoose.mongo;
 const types = {
@@ -61,25 +61,19 @@ export async function serveMedia(db, request, name, pdf = false) {
   if (["jpg","png","avif","webp"].includes(ext) &&
       [64,128,256,384,640,828,1080,1200,1920].includes(width)) {
     const quality = Number(params.get("q")) === 85 ? 85 : 80;
-    const chunks = [];
-    for await (const chunk of bucket.openDownloadStream(_id)) chunks.push(chunk);
-    const original = Buffer.concat(chunks);
-    let body = original;
+    let variant;
     try {
-      const image = sharp(original, { limitInputPixels: 40000000 });
-      const info = await image.metadata();
-      if (info.width > width && !(info.pages > 1)) {
-        const scaled = await image.rotate().resize({ width, withoutEnlargement: true }).webp({ quality }).toBuffer();
-        if (scaled.length < original.length) {
-          body = scaled;
-          headers.set("Content-Type", "image/webp");
-        }
-      }
-    } catch {
-      // Unsupported or oversized input can still be displayed by the browser.
+      variant = await imageVariant(db, bucket, _id, width, quality);
+    } catch (error) {
+      // Do not let a transient failure replace the resized image in browser caches.
+      console.warn("Media variant unavailable", id, error.name);
+      headers.set("Cache-Control", "no-store");
     }
-    headers.set("Content-Length", String(body.length));
-    return new Response(request.method === "HEAD" ? null : body, { headers });
+    if (variant?.body) headers.set("Content-Type", "image/webp");
+    headers.set("Content-Length", String(variant?.body?.length ?? file.length));
+    const body = request.method === "HEAD" ? null :
+      variant?.body ?? variant?.original ?? Readable.toWeb(bucket.openDownloadStream(_id));
+    return new Response(body, { headers });
   }
 
   headers.set("Accept-Ranges", "bytes");
